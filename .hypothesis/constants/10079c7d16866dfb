@@ -1,0 +1,4 @@
+# file: /Users/lius/Desktop/code/auto-reasoning-tool/src/core/models.py
+# hypothesis_version: 6.141.1
+
+[0.0, 0.8, 1.0, 30000, '!=', '<', '<=', '=', '>', '>=', 'BOOL', 'CLAIM', 'ENUM', 'IMPOSSIBLE', 'INT', 'INVALID', 'NO_TRANSLATIONS', 'NUMBER', 'PREMISE', 'SATISFIABLE', 'TOO_COMPLEX', 'VALID', 'conditional', 'constraint', 'sat', 'universal', 'unknown', 'unsat']

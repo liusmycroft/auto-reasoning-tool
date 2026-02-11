@@ -1,0 +1,4 @@
+# file: /Users/lius/Desktop/code/auto-reasoning-tool/src/core/answer_analyzer.py
+# hypothesis_version: 6.141.1
+
+[0.0, 0.5, 0.7, 0.85, 0.9, 0.95, 1.0, 100, 200, '[-+]?\\d+', '[-+]?\\d+(?!\\.\\d)', '[-+]?\\d+\\.\\d+', '[\\s_]?', '[^a-zA-Z0-9_]', '[。.!?！？\\n]+', '[，。；：！？,.;:!?]', '\\b', '\\s+', '_', '_var', 'allowed', 'can', 'cannot', 'confidence', 'correct', 'false', 'forbidden', 'has', "hasn't", 'incorrect', 'is', "isn't", 'no', 'not allowed', 'permitted', 'right', 'true', 'value', 'wrong', 'yes', '不允许', '不可以', '不同意', '不是', '不能', '假', '允许', '可以', '同意', '否', '对', '拒绝', '是', '有', '正确', '没有', '真', '确认', '能', '错', '错误']

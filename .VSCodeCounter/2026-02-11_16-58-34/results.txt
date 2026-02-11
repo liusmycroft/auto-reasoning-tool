@@ -1,0 +1,92 @@
+Date : 2026-02-11 16:58:34
+Directory : /Users/lius/Desktop/code/auto-reasoning-tool
+Total : 50 files,  19248 codes, 1382 comments, 4554 blanks, all 25184 lines
+
+Languages
++------------------+------------+------------+------------+------------+------------+
+| language         | files      | code       | comment    | blank      | total      |
++------------------+------------+------------+------------+------------+------------+
+| Python           |         42 |     16,697 |      1,380 |      3,880 |     21,957 |
+| Markdown         |          6 |      2,532 |          0 |        672 |      3,204 |
+| pip requirements |          1 |         11 |          2 |          2 |         15 |
+| JSON             |          1 |          8 |          0 |          0 |          8 |
++------------------+------------+------------+------------+------------+------------+
+
+Directories
++-------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                                        | files      | code       | comment    | blank      | total      |
++-------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                                           |         50 |     19,248 |      1,382 |      4,554 |     25,184 |
+| . (Files)                                                                                                   |          4 |      1,365 |          2 |        308 |      1,675 |
+| .kiro                                                                                                       |          3 |      1,178 |          0 |        366 |      1,544 |
+| .kiro/specs                                                                                                 |          3 |      1,178 |          0 |        366 |      1,544 |
+| .kiro/specs/smt-guardrails                                                                                  |          3 |      1,178 |          0 |        366 |      1,544 |
+| data                                                                                                        |          1 |          8 |          0 |          0 |          8 |
+| data/policies                                                                                               |          1 |          8 |          0 |          0 |          8 |
+| data/policies/007c6049-831a-4a1f-93ac-594484f7788e                                                          |          1 |          8 |          0 |          0 |          8 |
+| src                                                                                                         |         23 |      6,404 |        560 |      1,535 |      8,499 |
+| src (Files)                                                                                                 |          1 |          5 |          1 |          2 |          8 |
+| src/api                                                                                                     |          3 |        832 |         51 |        173 |      1,056 |
+| src/core                                                                                                    |         10 |      3,253 |        340 |        815 |      4,408 |
+| src/services                                                                                                |          4 |      1,049 |         77 |        228 |      1,354 |
+| src/storage                                                                                                 |          3 |        772 |         60 |        225 |      1,057 |
+| src/webui                                                                                                   |          2 |        493 |         31 |         92 |        616 |
+| tests                                                                                                       |         19 |     10,293 |        820 |      2,345 |     13,458 |
++-------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++-------------------------------------------------------------------------------------------------------------+------------------+------------+------------+------------+------------+
+| filename                                                                                                    | language         | code       | comment    | blank      | total      |
++-------------------------------------------------------------------------------------------------------------+------------------+------------+------------+------------+------------+
+| /Users/lius/Desktop/code/auto-reasoning-tool/.kiro/specs/smt-guardrails/design.md                           | Markdown         |        894 |          0 |        281 |      1,175 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/.kiro/specs/smt-guardrails/requirements.md                     | Markdown         |        116 |          0 |         46 |        162 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/.kiro/specs/smt-guardrails/tasks.md                            | Markdown         |        168 |          0 |         39 |        207 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/ARCHITECTURE.md                                                | Markdown         |        307 |          0 |         79 |        386 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/README.md                                                      | Markdown         |        141 |          0 |         41 |        182 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/SEQUENCE_DIAGRAMS.md                                           | Markdown         |        906 |          0 |        186 |      1,092 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/data/policies/007c6049-831a-4a1f-93ac-594484f7788e/policy.json | JSON             |          8 |          0 |          0 |          8 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/requirements.txt                                               | pip requirements |         11 |          2 |          2 |         15 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/__init__.py                                                | Python           |          5 |          1 |          2 |          8 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/api/__init__.py                                            | Python           |         18 |          1 |          3 |         22 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/api/main.py                                                | Python           |        207 |         24 |         52 |        283 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/api/routes.py                                              | Python           |        607 |         26 |        118 |        751 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/core/__init__.py                                           | Python           |        124 |         29 |          3 |        156 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/core/answer_analyzer.py                                    | Python           |        475 |         57 |        118 |        650 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/core/document_parser.py                                    | Python           |        178 |         13 |         52 |        243 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/core/logging_config.py                                     | Python           |        297 |         19 |         70 |        386 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/core/models.py                                             | Python           |        301 |         36 |        166 |        503 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/core/rule_extractor.py                                     | Python           |        425 |         37 |         80 |        542 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/core/smt_converter.py                                      | Python           |        334 |         36 |         81 |        451 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/core/validation_engine.py                                  | Python           |        538 |         42 |        108 |        688 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/core/variable_extractor.py                                 | Python           |        386 |         57 |         86 |        529 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/core/z3_solver.py                                          | Python           |        195 |         14 |         51 |        260 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/services/__init__.py                                       | Python           |         17 |          1 |          3 |         21 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/services/policy_service.py                                 | Python           |        301 |         22 |         76 |        399 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/services/test_service.py                                   | Python           |        383 |         17 |         73 |        473 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/services/validation_service.py                             | Python           |        348 |         37 |         76 |        461 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/storage/__init__.py                                        | Python           |          8 |          1 |          3 |         12 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/storage/policy_store.py                                    | Python           |        547 |         52 |        162 |        761 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/storage/test_case_store.py                                 | Python           |        217 |          7 |         60 |        284 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/webui/__init__.py                                          | Python           |          8 |          1 |          3 |         12 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/src/webui/app.py                                               | Python           |        485 |         30 |         89 |        604 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/__init__.py                                              | Python           |          0 |          1 |          1 |          2 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_answer_analyzer_properties.py                       | Python           |        278 |         15 |         67 |        360 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_api_integration.py                                  | Python           |      1,064 |        143 |        197 |      1,404 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_document_parser_properties.py                       | Python           |        315 |         33 |         75 |        423 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_document_parser_unit.py                             | Python           |        260 |          7 |         95 |        362 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_policy_service_properties.py                        | Python           |        633 |         84 |        142 |        859 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_policy_service_unit.py                              | Python           |        361 |         45 |        122 |        528 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_policy_store_properties.py                          | Python           |      1,039 |        114 |        251 |      1,404 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_policy_store_unit.py                                | Python           |        572 |         25 |        145 |        742 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_rule_extractor_properties.py                        | Python           |        475 |         37 |        108 |        620 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_smt_converter_properties.py                         | Python           |        582 |         48 |        134 |        764 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_test_case_store_unit.py                             | Python           |        333 |         10 |         68 |        411 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_test_service_properties.py                          | Python           |        762 |         87 |        143 |        992 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_test_service_unit.py                                | Python           |        531 |         25 |        108 |        664 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_validation_engine_properties.py                     | Python           |        652 |         20 |        121 |        793 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_validation_engine_unit.py                           | Python           |        666 |         11 |        145 |        822 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_validation_service_properties.py                    | Python           |        536 |         62 |        110 |        708 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_variable_extractor_properties.py                    | Python           |        705 |         41 |        157 |        903 |
+| /Users/lius/Desktop/code/auto-reasoning-tool/tests/test_z3_solver_unit.py                                   | Python           |        529 |         12 |        156 |        697 |
+| Total                                                                                                       |                  |     19,248 |      1,382 |      4,554 |     25,184 |
++-------------------------------------------------------------------------------------------------------------+------------------+------------+------------+------------+------------+

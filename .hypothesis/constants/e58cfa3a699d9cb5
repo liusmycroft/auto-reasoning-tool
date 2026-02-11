@@ -1,0 +1,4 @@
+# file: /Users/lius/Desktop/code/auto-reasoning-tool/src/core/smt_converter.py
+# hypothesis_version: 6.141.1
+
+[0.0, 1e-10, 10000000000.0, '(', '(check-sat)', '(get-model)', '(set-logic ALL)', ')', '.', '0', '0.0', '; Assertions (Rules)', '; Declarations', '<', '<=', '=', '>', '>=', 'Bool', 'Int', 'Real', '[^a-zA-Z0-9_]', '\\(assert\\s+', '\\(declare-const\\s+', '_', '_var', 'distinct', 'false', 'true']

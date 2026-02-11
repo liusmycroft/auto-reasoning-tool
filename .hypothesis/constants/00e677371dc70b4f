@@ -1,0 +1,4 @@
+# file: /Users/lius/Desktop/code/auto-reasoning-tool/src/services/policy_service.py
+# hypothesis_version: 6.141.1
+
+['POLICY_DOC_NOT_FOUND', 'POLICY_NAME_EMPTY', 'POLICY_NOT_FOUND']

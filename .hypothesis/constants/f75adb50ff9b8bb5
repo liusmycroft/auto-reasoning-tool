@@ -1,0 +1,4 @@
+# file: /Users/lius/Desktop/code/auto-reasoning-tool/src/core/z3_solver.py
+# hypothesis_version: 6.141.1
+
+['Parsing SMT-LIB code', 'Unknown reason', '__track_', '_executor', 'timeout', 'unsat_core']

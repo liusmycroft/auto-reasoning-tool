@@ -1,0 +1,4 @@
+# file: /Users/lius/Desktop/code/auto-reasoning-tool/src/core/variable_extractor.py
+# hypothesis_version: 6.141.1
+
+['BOOL', 'BOOLEAN', 'DECIMAL', 'ENUM', 'ENUMERATION', 'FLOAT', 'INT', 'INTEGER', 'NUMBER', '[\'\\"]([^\'\\"]+)[\'\\"]', '[、,，/或|]', 'amount', 'bool', 'boolean', 'choice', 'count', 'days', 'decimal', 'either', 'enum', 'false', 'int', 'integer', 'no', 'number', 'number of', 'one of', 'option', 'percentage', 'price', 'ratio', 'true', 'type', 'variable', 'years', 'yes', '个数', '价格', '其中之一', '包括', '变量', '可选', '天数', '布尔', '年数', '数值', '数量', '整数', '是/否', '是否', '枚举', '次数', '比例', '百分比', '真/假', '类型', '选项', '金额']

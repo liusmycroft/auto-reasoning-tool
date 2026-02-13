@@ -1,0 +1,11 @@
+{
+  "id": "d64002a2-930f-459d-b29f-a7aa754f433a",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "经济补偿金-合规",
+  "query": "工作了15年的员工离职能获得经济补偿金吗？",
+  "content": "该员工工作年限大于等于10年，离职时获得经济补偿金。",
+  "expected_status": "VALID",
+  "confidence_threshold": 0.8,
+  "description": "工龄>=10年可获经济补偿金，符合第三十二条",
+  "created_at": "2026-02-12 16:55:22.228144"
+}

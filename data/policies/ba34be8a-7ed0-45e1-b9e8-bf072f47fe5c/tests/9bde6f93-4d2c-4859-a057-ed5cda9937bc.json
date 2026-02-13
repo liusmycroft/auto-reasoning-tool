@@ -1,0 +1,11 @@
+{
+  "id": "9bde6f93-4d2c-4859-a057-ed5cda9937bc",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "绩效等级A-合规",
+  "query": "员工孙八年度绩效分数为92分，他的绩效等级是什么？",
+  "content": "孙八的年度绩效分数大于等于90分，绩效等级为A，可以获得年终奖金系数2倍。",
+  "expected_status": "VALID",
+  "confidence_threshold": 0.8,
+  "description": "绩效>=90为A级，奖金2倍，符合第二十六条和第二十七条",
+  "created_at": "2026-02-12 16:24:29.143607"
+}

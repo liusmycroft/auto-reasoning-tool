@@ -1,0 +1,11 @@
+{
+  "id": "4d2c0ab1-d068-472b-a1d1-90c946c40810",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "高级管理岗位-违规",
+  "query": "6级员工能担任高级管理岗位吗？",
+  "content": "该员工职级为6级，可以担任高级管理岗位。",
+  "expected_status": "INVALID",
+  "confidence_threshold": 0.8,
+  "description": "职级<8不能担任高级管理岗位，违反第十条规定",
+  "created_at": "2026-02-12 16:55:22.225953"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "26987488-c8ac-486e-b0b5-0fd331f344af",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "document_id": "da4e171b-9728-45a7-b141-f660f9580ed4",
+  "rule": {
+    "id": "26987488-c8ac-486e-b0b5-0fd331f344af",
+    "type": "conditional",
+    "condition": {
+      "subject": "performance_score",
+      "predicate": "value",
+      "object": 85.0,
+      "operator": ">="
+    },
+    "conclusion": {
+      "subject": "job_level",
+      "predicate": "value",
+      "object": 1.0,
+      "operator": ">="
+    },
+    "source_text": "第七条 如果员工在当前职级工作年限大于等于2年且年度绩效分数大于等于85分则可以晋升1级",
+    "source_location": {
+      "document_id": "3848836d-afe2-4ff5-bdc3-06e731a6ed3c",
+      "section_index": 0,
+      "line_number": 30
+    },
+    "referenced_variables": [
+      "job_level",
+      "performance_score"
+    ]
+  },
+  "smt_code": "(assert (=> (>= performance_score 85) (>= job_level 1)))",
+  "created_at": "2026-02-12 16:24:28.626595"
+}

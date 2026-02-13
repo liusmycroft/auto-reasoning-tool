@@ -1,0 +1,21 @@
+{
+  "id": "1669bf32-381e-4ac3-93fe-aeacaaba4a8d",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "document_id": "da4e171b-9728-45a7-b141-f660f9580ed4",
+  "variable": {
+    "id": "1669bf32-381e-4ac3-93fe-aeacaaba4a8d",
+    "name": "health_check_count",
+    "type": "INT",
+    "description": "每年免费体检次数",
+    "enum_options": null,
+    "source_text": "每年享受2次免费体检",
+    "source_location": {
+      "document_id": "3848836d-afe2-4ff5-bdc3-06e731a6ed3c",
+      "section_index": 0,
+      "line_number": 0
+    },
+    "translation_hints": null
+  },
+  "smt_code": "(declare-const health_check_count Int)",
+  "created_at": "2026-02-12 16:24:28.455043"
+}

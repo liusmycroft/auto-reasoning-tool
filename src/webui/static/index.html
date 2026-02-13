@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMT Guardrails</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    [v-cloak] { display: none; }
+    .tab-active { border-bottom: 2px solid #3b82f6; color: #3b82f6; }
+    .log-output { font-family: 'Consolas', monospace; font-size: 12px; background: #1a1a2e; color: #eee; }
+    .status-valid { color: #10b981; }
+    .status-invalid { color: #ef4444; }
+    .status-unknown { color: #f59e0b; }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+  <div id="app" v-cloak>
+    <!-- Header -->
+    <header class="bg-white shadow">
+      <div class="max-w-7xl mx-auto px-4 py-4">
+        <h1 class="text-2xl font-bold text-gray-800">🛡️ SMT Guardrails</h1>
+        <p class="text-gray-600 text-sm">基于 SMT 求解器的规则验证系统</p>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="bg-white border-b">
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="flex space-x-8">
+          <button @click="activeTab='policies'" :class="{'tab-active': activeTab==='policies'}" class="py-3 px-1 font-medium">📋 策略管理</button>
+          <button @click="activeTab='documents'" :class="{'tab-active': activeTab==='documents'}" class="py-3 px-1 font-medium">📄 文档管理</button>
+          <button @click="activeTab='validate'" :class="{'tab-active': activeTab==='validate'}" class="py-3 px-1 font-medium">✅ 验证</button>
+          <button @click="activeTab='tests'" :class="{'tab-active': activeTab==='tests'}" class="py-3 px-1 font-medium">🧪 测试管理</button>
+          <button @click="activeTab='logs'" :class="{'tab-active': activeTab==='logs'}" class="py-3 px-1 font-medium">📊 系统日志</button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-6">
+      <!-- Policies Tab -->
+      <div v-if="activeTab==='policies'">
+        <div class="grid grid-cols-3 gap-6">
+          <div class="bg-white rounded-lg shadow p-4">
+            <h3 class="font-bold mb-4">➕ 创建策略</h3>
+            <input v-model="newPolicy.name" placeholder="策略名称" class="w-full border rounded px-3 py-2 mb-2">
+            <textarea v-model="newPolicy.description" placeholder="描述 (可选)" class="w-full border rounded px-3 py-2 mb-2" rows="2"></textarea>
+            <button @click="createPolicy" class="w-full bg-blue-500 text-white rounded py-2 hover:bg-blue-600">创建策略</button>
+            <hr class="my-4">
+            <h3 class="font-bold mb-4">🗑️ 删除策略</h3>
+            <input v-model="deletePolicyId" placeholder="策略ID" class="w-full border rounded px-3 py-2 mb-2">
+            <button @click="deletePolicy" class="w-full bg-red-500 text-white rounded py-2 hover:bg-red-600">删除策略</button>
+          </div>
+          <div class="col-span-2 bg-white rounded-lg shadow p-4">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-bold">📋 策略列表</h3>
+              <button @click="loadPolicies" class="text-blue-500 hover:text-blue-700">🔄 刷新</button>
+            </div>
+            <div v-if="policies.length === 0" class="text-gray-500 text-center py-8">暂无策略</div>
+            <table v-else class="w-full text-sm">
+              <thead class="bg-gray-50"><tr><th class="px-2 py-2 text-left">ID</th><th class="px-2 py-2 text-left">名称</th><th class="px-2 py-2 text-left">描述</th><th class="px-2 py-2">文档数</th><th class="px-2 py-2">操作</th></tr></thead>
+              <tbody>
+                <tr v-for="p in policies" :key="p.id" class="border-t">
+                  <td class="px-2 py-2 font-mono text-xs">{{ p.id.slice(0,8) }}...</td>
+                  <td class="px-2 py-2">{{ p.name }}</td>
+                  <td class="px-2 py-2 text-gray-600">{{ p.description || '-' }}</td>
+                  <td class="px-2 py-2 text-center">{{ p.documents?.length || 0 }}</td>
+                  <td class="px-2 py-2 text-center"><button @click="viewPolicyDetails(p.id)" class="text-blue-500 hover:underline">详情</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div v-if="policyDetails" class="mt-6 bg-white rounded-lg shadow p-4">
+          <h3 class="font-bold mb-4">🔍 策略详情</h3>
+          <div class="grid grid-cols-2 gap-4 text-sm">
+            <div><span class="text-gray-600">ID:</span> <span class="font-mono">{{ policyDetails.policy.id }}</span></div>
+            <div><span class="text-gray-600">名称:</span> {{ policyDetails.policy.name }}</div>
+            <div><span class="text-gray-600">规则数:</span> {{ policyDetails.rules.length }}</div>
+            <div><span class="text-gray-600">变量数:</span> {{ policyDetails.variables.length }}</div>
+          </div>
+          <div v-if="policyDetails.variables.length" class="mt-4">
+            <h4 class="font-semibold mb-2">📊 变量</h4>
+            <div v-for="v in policyDetails.variables" :key="v.id" class="text-sm bg-gray-50 p-2 rounded mb-1">
+              <span class="font-mono text-blue-600">{{ v.variable.name }}</span>: {{ v.variable.type }} - {{ v.variable.description }}
+            </div>
+          </div>
+          <div v-if="policyDetails.rules.length" class="mt-4">
+            <h4 class="font-semibold mb-2">📜 规则</h4>
+            <div v-for="r in policyDetails.rules" :key="r.id" class="text-sm bg-gray-50 p-2 rounded mb-1">
+              <span class="font-semibold">{{ r.rule.type }}:</span> {{ r.rule.source_text }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Documents Tab -->
+      <div v-if="activeTab==='documents'" class="bg-white rounded-lg shadow p-6">
+        <h3 class="font-bold mb-4">📝 添加规则文档</h3>
+        <p class="text-gray-600 text-sm mb-4">上传包含规则和变量定义的文档。支持 .txt 和 .md 格式。</p>
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <input v-model="newDoc.policyId" placeholder="策略ID" class="border rounded px-3 py-2">
+          <input v-model="newDoc.filename" placeholder="文件名 (如: rules.txt)" class="border rounded px-3 py-2">
+        </div>
+        <textarea v-model="newDoc.content" placeholder="文档内容..." class="w-full border rounded px-3 py-2 mb-4" rows="12"></textarea>
+        <button @click="addDocument" class="bg-blue-500 text-white rounded px-6 py-2 hover:bg-blue-600">➕ 添加文档</button>
+        <div v-if="docResult" class="mt-4 p-4 rounded" :class="docResult.success ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'">
+          {{ docResult.message }}
+        </div>
+      </div>
+
+      <!-- Validate Tab -->
+      <div v-if="activeTab==='validate'">
+        <div class="grid grid-cols-2 gap-6">
+          <div class="bg-white rounded-lg shadow p-6">
+            <h3 class="font-bold mb-4">🔍 单个验证</h3>
+            <input v-model="validation.policyId" placeholder="策略ID" class="w-full border rounded px-3 py-2 mb-3">
+            <textarea v-model="validation.answer" placeholder="输入要验证的 LLM 回答..." class="w-full border rounded px-3 py-2 mb-3" rows="5"></textarea>
+            <div class="grid grid-cols-2 gap-4 mb-3">
+              <div><label class="text-sm text-gray-600">超时(ms)</label><input v-model.number="validation.timeout" type="number" class="w-full border rounded px-3 py-2"></div>
+              <div><label class="text-sm text-gray-600">置信度阈值</label><input v-model.number="validation.confidence" type="number" step="0.05" min="0" max="1" class="w-full border rounded px-3 py-2"></div>
+            </div>
+            <label class="flex items-center mb-4"><input v-model="validation.debug" type="checkbox" class="mr-2"> 包含调试信息</label>
+            <button @click="validateSingle" :disabled="validating" class="w-full bg-blue-500 text-white rounded py-2 hover:bg-blue-600 disabled:opacity-50">
+              {{ validating ? '验证中...' : '🔍 验证' }}
+            </button>
+          </div>
+          <div class="bg-white rounded-lg shadow p-6">
+            <h3 class="font-bold mb-4">📊 批量验证</h3>
+            <input v-model="batchValidation.policyId" placeholder="策略ID" class="w-full border rounded px-3 py-2 mb-3">
+            <textarea v-model="batchValidation.answers" placeholder="输入多个回答，用空行分隔..." class="w-full border rounded px-3 py-2 mb-3" rows="8"></textarea>
+            <div class="grid grid-cols-3 gap-2 mb-3">
+              <div><label class="text-sm text-gray-600">超时(ms)</label><input v-model.number="batchValidation.timeout" type="number" class="w-full border rounded px-3 py-2"></div>
+              <div><label class="text-sm text-gray-600">置信度</label><input v-model.number="batchValidation.confidence" type="number" step="0.05" class="w-full border rounded px-3 py-2"></div>
+              <div><label class="text-sm text-gray-600">并发数</label><input v-model.number="batchValidation.concurrency" type="number" class="w-full border rounded px-3 py-2"></div>
+            </div>
+            <button @click="validateBatch" :disabled="validating" class="w-full bg-blue-500 text-white rounded py-2 hover:bg-blue-600 disabled:opacity-50">
+              {{ validating ? '验证中...' : '📊 批量验证' }}
+            </button>
+          </div>
+        </div>
+        <div v-if="validationResult" class="mt-6 bg-white rounded-lg shadow p-6">
+          <h3 class="font-bold mb-4">验证结果</h3>
+          <div v-if="validationResult.status" class="mb-4">
+            <span class="text-lg font-bold" :class="getStatusClass(validationResult.status)">
+              {{ getStatusEmoji(validationResult.status) }} {{ validationResult.status }}
+            </span>
+            <p class="text-gray-600 mt-2">{{ validationResult.explanation }}</p>
+          </div>
+          <div v-if="validationResult.summary" class="grid grid-cols-5 gap-4 text-center">
+            <div class="bg-gray-50 p-3 rounded"><div class="text-2xl font-bold">{{ validationResult.summary.total }}</div><div class="text-sm text-gray-600">总数</div></div>
+            <div class="bg-green-50 p-3 rounded"><div class="text-2xl font-bold text-green-600">{{ validationResult.summary.valid }}</div><div class="text-sm text-gray-600">有效</div></div>
+            <div class="bg-red-50 p-3 rounded"><div class="text-2xl font-bold text-red-600">{{ validationResult.summary.invalid }}</div><div class="text-sm text-gray-600">无效</div></div>
+            <div class="bg-yellow-50 p-3 rounded"><div class="text-2xl font-bold text-yellow-600">{{ validationResult.summary.unknown }}</div><div class="text-sm text-gray-600">未知</div></div>
+            <div class="bg-gray-50 p-3 rounded"><div class="text-2xl font-bold">{{ validationResult.summary.total_time_ms }}ms</div><div class="text-sm text-gray-600">耗时</div></div>
+          </div>
+          <div v-if="validationResult.violated_rules?.length" class="mt-4">
+            <h4 class="font-semibold text-red-600 mb-2">⚠️ 违规规则</h4>
+            <div v-for="rule in validationResult.violated_rules" :key="rule.rule_id" class="bg-red-50 p-3 rounded mb-2 text-sm">
+              <div class="font-mono text-xs text-gray-500">{{ rule.rule_id }}</div>
+              <div>{{ rule.rule_text }}</div>
+              <div class="text-gray-600">{{ rule.explanation }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tests Tab -->
+      <div v-if="activeTab==='tests'">
+        <div class="grid grid-cols-3 gap-6">
+          <div class="bg-white rounded-lg shadow p-4">
+            <h3 class="font-bold mb-4">➕ 创建测试用例</h3>
+            <input v-model="newTest.policyId" placeholder="策略ID" class="w-full border rounded px-3 py-2 mb-2">
+            <input v-model="newTest.name" placeholder="测试名称" class="w-full border rounded px-3 py-2 mb-2">
+            <input v-model="newTest.query" placeholder="查询问题" class="w-full border rounded px-3 py-2 mb-2">
+            <textarea v-model="newTest.content" placeholder="LLM 回答" class="w-full border rounded px-3 py-2 mb-2" rows="3"></textarea>
+            <select v-model="newTest.expectedStatus" class="w-full border rounded px-3 py-2 mb-2">
+              <option value="VALID">VALID</option>
+              <option value="INVALID">INVALID</option>
+              <option value="SATISFIABLE">SATISFIABLE</option>
+              <option value="NO_TRANSLATIONS">NO_TRANSLATIONS</option>
+            </select>
+            <input v-model.number="newTest.confidence" type="number" step="0.05" placeholder="置信度阈值" class="w-full border rounded px-3 py-2 mb-2">
+            <textarea v-model="newTest.description" placeholder="描述 (可选)" class="w-full border rounded px-3 py-2 mb-2" rows="2"></textarea>
+            <button @click="createTestCase" class="w-full bg-blue-500 text-white rounded py-2 hover:bg-blue-600">创建测试用例</button>
+          </div>
+          <div class="col-span-2 bg-white rounded-lg shadow p-4">
+            <div class="flex items-center gap-4 mb-4">
+              <input v-model="testListPolicyId" placeholder="策略ID" class="border rounded px-3 py-2 flex-1">
+              <button @click="loadTestCases" class="bg-gray-100 px-4 py-2 rounded hover:bg-gray-200">🔄 刷新</button>
+            </div>
+            <div v-if="testCases.length === 0" class="text-gray-500 text-center py-8">暂无测试用例</div>
+            <table v-else class="w-full text-sm">
+              <thead class="bg-gray-50"><tr><th class="px-2 py-2 text-left">ID</th><th class="px-2 py-2 text-left">名称</th><th class="px-2 py-2">预期状态</th><th class="px-2 py-2">操作</th></tr></thead>
+              <tbody>
+                <tr v-for="tc in testCases" :key="tc.id" class="border-t">
+                  <td class="px-2 py-2 font-mono text-xs">{{ tc.id.slice(0,8) }}...</td>
+                  <td class="px-2 py-2">{{ tc.name }}</td>
+                  <td class="px-2 py-2 text-center"><span :class="tc.expected_status === 'VALID' ? 'text-green-600' : 'text-red-600'">{{ tc.expected_status }}</span></td>
+                  <td class="px-2 py-2 text-center">
+                    <button @click="viewTestDetail(tc.id)" class="text-blue-500 hover:underline mr-3">详情</button>
+                    <button @click="runSingleTest(tc.id)" class="text-green-500 hover:underline">运行</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="mt-6 bg-white rounded-lg shadow p-4">
+          <h3 class="font-bold mb-4">▶️ 运行测试</h3>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex gap-2">
+              <input v-model="runTestId" placeholder="测试用例ID" class="border rounded px-3 py-2 flex-1">
+              <button @click="runSingleTest(runTestId)" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">运行单个</button>
+            </div>
+            <div class="flex gap-2">
+              <input v-model="runAllPolicyId" placeholder="策略ID" class="border rounded px-3 py-2 flex-1">
+              <button @click="runAllTests" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">运行全部</button>
+            </div>
+          </div>
+        </div>
+        <div v-if="testResult" class="mt-6 bg-white rounded-lg shadow p-6">
+          <h3 class="font-bold mb-4">测试结果</h3>
+          <div v-if="testResult.passed !== undefined" class="mb-4">
+            <span class="text-lg font-bold" :class="testResult.passed ? 'text-green-600' : 'text-red-600'">
+              {{ testResult.passed ? '✅ 测试通过' : '❌ 测试失败' }}
+            </span>
+            <div class="text-sm text-gray-600 mt-2">预期: {{ testResult.expected_status }} | 实际: {{ testResult.actual_status }}</div>
+          </div>
+          <div v-if="testResult.total_tests !== undefined" class="grid grid-cols-4 gap-4 text-center">
+            <div class="bg-gray-50 p-3 rounded"><div class="text-2xl font-bold">{{ testResult.total_tests }}</div><div class="text-sm text-gray-600">总数</div></div>
+            <div class="bg-green-50 p-3 rounded"><div class="text-2xl font-bold text-green-600">{{ testResult.passed }}</div><div class="text-sm text-gray-600">通过</div></div>
+            <div class="bg-red-50 p-3 rounded"><div class="text-2xl font-bold text-red-600">{{ testResult.failed }}</div><div class="text-sm text-gray-600">失败</div></div>
+            <div class="bg-gray-50 p-3 rounded"><div class="text-2xl font-bold">{{ testResult.execution_time_ms }}ms</div><div class="text-sm text-gray-600">耗时</div></div>
+          </div>
+        </div>
+
+        <!-- Test Detail Modal -->
+        <div v-if="testDetail" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" @click.self="testDetail=null">
+          <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-screen overflow-y-auto m-4 p-6">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-bold text-lg">🔍 测试用例详情</h3>
+              <button @click="testDetail=null" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+            </div>
+            <div class="space-y-3 text-sm">
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-gray-50 p-3 rounded">
+                  <div class="text-gray-500 text-xs mb-1">测试ID</div>
+                  <div class="font-mono text-xs break-all">{{ testDetail.id }}</div>
+                </div>
+                <div class="bg-gray-50 p-3 rounded">
+                  <div class="text-gray-500 text-xs mb-1">关联策略ID</div>
+                  <div class="font-mono text-xs break-all">{{ testDetail.policy_id }}</div>
+                </div>
+              </div>
+              <div class="bg-gray-50 p-3 rounded">
+                <div class="text-gray-500 text-xs mb-1">测试名称</div>
+                <div class="font-medium">{{ testDetail.name }}</div>
+              </div>
+              <div class="bg-gray-50 p-3 rounded">
+                <div class="text-gray-500 text-xs mb-1">描述</div>
+                <div>{{ testDetail.description || '无' }}</div>
+              </div>
+              <div class="bg-blue-50 p-3 rounded border-l-4 border-blue-400">
+                <div class="text-gray-500 text-xs mb-1">查询问题 (Query)</div>
+                <div>{{ testDetail.query }}</div>
+              </div>
+              <div class="bg-green-50 p-3 rounded border-l-4 border-green-400">
+                <div class="text-gray-500 text-xs mb-1">LLM 回答 (Content)</div>
+                <div>{{ testDetail.content }}</div>
+              </div>
+              <div class="grid grid-cols-3 gap-3">
+                <div class="bg-gray-50 p-3 rounded">
+                  <div class="text-gray-500 text-xs mb-1">预期状态</div>
+                  <div class="font-medium" :class="testDetail.expected_status === 'VALID' ? 'text-green-600' : 'text-red-600'">{{ testDetail.expected_status }}</div>
+                </div>
+                <div class="bg-gray-50 p-3 rounded">
+                  <div class="text-gray-500 text-xs mb-1">置信度阈值</div>
+                  <div class="font-medium">{{ testDetail.confidence_threshold }}</div>
+                </div>
+                <div class="bg-gray-50 p-3 rounded">
+                  <div class="text-gray-500 text-xs mb-1">创建时间</div>
+                  <div class="font-mono text-xs">{{ testDetail.created_at?.slice(0, 19) }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 flex justify-end gap-3">
+              <button @click="runSingleTest(testDetail.id); testDetail=null" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 text-sm">▶️ 运行此测试</button>
+              <button @click="testDetail=null" class="bg-gray-200 px-4 py-2 rounded hover:bg-gray-300 text-sm">关闭</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logs Tab -->
+      <div v-if="activeTab==='logs'" class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center gap-4 mb-4">
+          <select v-model="logsFilter.level" class="border rounded px-3 py-2">
+            <option value="ALL">全部级别</option>
+            <option value="DEBUG">DEBUG</option>
+            <option value="INFO">INFO</option>
+            <option value="WARNING">WARNING</option>
+            <option value="ERROR">ERROR</option>
+            <option value="CRITICAL">CRITICAL</option>
+          </select>
+          <input v-model="logsFilter.logger" placeholder="模块过滤" class="border rounded px-3 py-2">
+          <input v-model.number="logsFilter.limit" type="number" placeholder="显示条数" class="border rounded px-3 py-2 w-24">
+          <button @click="loadLogs" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">🔄 刷新</button>
+          <button @click="clearLogs" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">🗑️ 清空</button>
+        </div>
+        <div v-if="logStats" class="grid grid-cols-6 gap-2 mb-4 text-center text-sm">
+          <div class="bg-gray-100 p-2 rounded">总数: {{ logStats.total }}</div>
+          <div class="bg-gray-100 p-2 rounded">DEBUG: {{ logStats.stats.DEBUG }}</div>
+          <div class="bg-blue-100 p-2 rounded">INFO: {{ logStats.stats.INFO }}</div>
+          <div class="bg-yellow-100 p-2 rounded">WARNING: {{ logStats.stats.WARNING }}</div>
+          <div class="bg-red-100 p-2 rounded">ERROR: {{ logStats.stats.ERROR }}</div>
+          <div class="bg-red-200 p-2 rounded">CRITICAL: {{ logStats.stats.CRITICAL }}</div>
+        </div>
+        <div class="log-output rounded p-4 max-h-96 overflow-y-auto">
+          <div v-if="logs.length === 0" class="text-gray-400">暂无日志</div>
+          <div v-for="(log, i) in logs" :key="i" class="mb-1" :class="'text-' + getLogColor(log.level)">{{ log.formatted }}</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div v-if="toast.show" class="fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg text-white" :class="toast.type === 'success' ? 'bg-green-500' : 'bg-red-500'">
+      {{ toast.message }}
+    </div>
+  </div>
+
+  <script>
+    const { createApp, ref, reactive, onMounted } = Vue;
+    
+    createApp({
+      setup() {
+        const activeTab = ref('policies');
+        const policies = ref([]);
+        const policyDetails = ref(null);
+        const testCases = ref([]);
+        const logs = ref([]);
+        const logStats = ref(null);
+        const validating = ref(false);
+        const validationResult = ref(null);
+        const testResult = ref(null);
+        const testDetail = ref(null);
+        const docResult = ref(null);
+        
+        const toast = reactive({ show: false, message: '', type: 'success' });
+        const newPolicy = reactive({ name: '', description: '' });
+        const deletePolicyId = ref('');
+        const newDoc = reactive({ policyId: '', filename: '', content: '' });
+        const validation = reactive({ policyId: '', answer: '', timeout: 30000, confidence: 0.8, debug: false });
+        const batchValidation = reactive({ policyId: '', answers: '', timeout: 30000, confidence: 0.8, concurrency: 5 });
+        const newTest = reactive({ policyId: '', name: '', query: '', content: '', expectedStatus: 'VALID', confidence: 0.8, description: '' });
+        const testListPolicyId = ref('');
+        const runTestId = ref('');
+        const runAllPolicyId = ref('');
+        const logsFilter = reactive({ level: 'ALL', logger: '', limit: 200 });
+        
+        const showToast = (message, type = 'success') => {
+          toast.message = message;
+          toast.type = type;
+          toast.show = true;
+          setTimeout(() => toast.show = false, 3000);
+        };
+        
+        const api = async (method, url, data = null) => {
+          try {
+            const res = await axios({ method, url: '/api/webui' + url, data });
+            return res.data;
+          } catch (e) {
+            const msg = e.response?.data?.detail?.message || e.response?.data?.detail || e.message;
+            showToast(msg, 'error');
+            throw e;
+          }
+        };
+        
+        const loadPolicies = async () => {
+          const res = await api('get', '/policies');
+          policies.value = res.data || [];
+        };
+        
+        const createPolicy = async () => {
+          if (!newPolicy.name.trim()) return showToast('请输入策略名称', 'error');
+          await api('post', '/policies', { name: newPolicy.name, description: newPolicy.description || null });
+          showToast('策略创建成功');
+          newPolicy.name = '';
+          newPolicy.description = '';
+          loadPolicies();
+        };
+        
+        const deletePolicy = async () => {
+          if (!deletePolicyId.value.trim()) return showToast('请输入策略ID', 'error');
+          await api('delete', '/policies/' + deletePolicyId.value);
+          showToast('策略删除成功');
+          deletePolicyId.value = '';
+          loadPolicies();
+        };
+        
+        const viewPolicyDetails = async (id) => {
+          const res = await api('get', '/policies/' + id);
+          policyDetails.value = res.data;
+        };
+        
+        const addDocument = async () => {
+          if (!newDoc.policyId || !newDoc.filename || !newDoc.content) return showToast('请填写完整信息', 'error');
+          const res = await api('post', '/policies/' + newDoc.policyId + '/documents', { policy_id: newDoc.policyId, filename: newDoc.filename, content: newDoc.content });
+          docResult.value = { success: true, message: `文档添加成功！提取了 ${res.data.rules_count} 条规则和 ${res.data.variables_count} 个变量` };
+        };
+        
+        const validateSingle = async () => {
+          if (!validation.policyId || !validation.answer) return showToast('请填写策略ID和回答', 'error');
+          validating.value = true;
+          validationResult.value = null;
+          try {
+            const res = await api('post', '/validate', { policy_id: validation.policyId, answer: validation.answer, timeout_ms: validation.timeout, confidence_threshold: validation.confidence, include_debug: validation.debug });
+            validationResult.value = res.data;
+          } finally { validating.value = false; }
+        };
+        
+        const validateBatch = async () => {
+          if (!batchValidation.policyId || !batchValidation.answers) return showToast('请填写策略ID和回答', 'error');
+          validating.value = true;
+          validationResult.value = null;
+          try {
+            const answers = batchValidation.answers.split(/\n\n+/).filter(a => a.trim());
+            const res = await api('post', '/validate/batch', { policy_id: batchValidation.policyId, answers, timeout_ms: batchValidation.timeout, confidence_threshold: batchValidation.confidence, max_concurrency: batchValidation.concurrency });
+            validationResult.value = res.data;
+          } finally { validating.value = false; }
+        };
+        
+        const loadTestCases = async () => {
+          if (!testListPolicyId.value) return;
+          const res = await api('get', '/policies/' + testListPolicyId.value + '/tests');
+          testCases.value = res.data || [];
+        };
+        
+        const createTestCase = async () => {
+          if (!newTest.policyId || !newTest.name || !newTest.content) return showToast('请填写必填字段', 'error');
+          await api('post', '/policies/' + newTest.policyId + '/tests', { name: newTest.name, query: newTest.query || '测试查询', content: newTest.content, expected_status: newTest.expectedStatus, confidence_threshold: newTest.confidence, description: newTest.description || null });
+          showToast('测试用例创建成功');
+          if (testListPolicyId.value === newTest.policyId) loadTestCases();
+        };
+        
+        const runSingleTest = async (id) => {
+          if (!id) return showToast('请输入测试用例ID', 'error');
+          testResult.value = null;
+          const res = await api('post', '/tests/' + id + '/run');
+          testResult.value = res.data;
+        };
+        
+        const runAllTests = async () => {
+          if (!runAllPolicyId.value) return showToast('请输入策略ID', 'error');
+          testResult.value = null;
+          const res = await api('post', '/policies/' + runAllPolicyId.value + '/tests/run');
+          testResult.value = res.data;
+        };
+        
+        const viewTestDetail = async (id) => {
+          const res = await api('get', '/tests/' + id);
+          testDetail.value = res.data;
+        };
+        
+        const loadLogs = async () => {
+          const res = await api('post', '/logs', { level_filter: logsFilter.level, logger_filter: logsFilter.logger, limit: logsFilter.limit });
+          logs.value = res.data || [];
+          const statsRes = await api('get', '/logs/stats');
+          logStats.value = statsRes.data;
+        };
+        
+        const clearLogs = async () => {
+          await api('delete', '/logs');
+          showToast('日志已清空');
+          loadLogs();
+        };
+        
+        const getStatusEmoji = (status) => ({ VALID: '✅', INVALID: '❌', SATISFIABLE: '⚠️', IMPOSSIBLE: '🚫', TOO_COMPLEX: '⏱️', NO_TRANSLATIONS: '📭' }[status] || '❓');
+        const getStatusClass = (status) => ({ VALID: 'status-valid', INVALID: 'status-invalid' }[status] || 'status-unknown');
+        const getLogColor = (level) => ({ DEBUG: 'gray-400', INFO: 'blue-400', WARNING: 'yellow-400', ERROR: 'red-400', CRITICAL: 'red-600' }[level] || 'gray-400');
+        
+        onMounted(() => { loadPolicies(); loadLogs(); });
+        
+        return { activeTab, policies, policyDetails, testCases, logs, logStats, validating, validationResult, testResult, testDetail, docResult, toast, newPolicy, deletePolicyId, newDoc, validation, batchValidation, newTest, testListPolicyId, runTestId, runAllPolicyId, logsFilter, loadPolicies, createPolicy, deletePolicy, viewPolicyDetails, addDocument, validateSingle, validateBatch, loadTestCases, createTestCase, runSingleTest, runAllTests, viewTestDetail, loadLogs, clearLogs, getStatusEmoji, getStatusClass, getLogColor };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

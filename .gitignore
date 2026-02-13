@@ -1,0 +1,41 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Testing
+.pytest_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# Logs
+logs/
+*.log
+
+# Data (optional - uncomment if you want to ignore)
+# data/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# VSCode Counter
+.VSCodeCounter/

@@ -4,23 +4,18 @@ PolicyService - 策略服务
 This module implements the PolicyService class for managing automated reasoning policies,
 coordinating document parsing, rule extraction, variable extraction, and SMT conversion.
 
-Requirements:
-- 8.1: WHEN 用户创建新的Reasoning_Policy THEN 系统 SHALL 生成唯一的策略标识符并初始化空策略
-- 8.2: WHEN 用户为策略添加Policy_Document THEN 系统 SHALL 解析文档并将规则添加到该策略
-- 8.3: WHEN 用户更新策略中的文档 THEN 系统 SHALL 重新解析并更新对应的规则
-- 8.4: WHEN 用户删除策略 THEN 系统 SHALL 移除策略及其所有关联的规则和文档
-- 8.5: THE Reasoning_Policy SHALL 支持设置策略名称和描述信息
-- 8.6: THE Reasoning_Policy SHALL 记录创建时间和最后更新时间
-- 8.7: WHEN 用户列出所有策略 THEN 系统 SHALL 返回策略列表及其基本信息
+Supports domain-specific regex configurations and LLM-based extraction.
 """
 
 import logging
 from typing import List, Optional
 
 from src.core.document_parser import DocumentParser, DocumentParseError
+from src.core.domain_config import DomainConfigLoader
+from src.core.llm_extractor import ExtractionMode, LLMExtractor, LLMExtractorError
 
-# Configure logger for this module
 logger = logging.getLogger(__name__)
+
 from src.core.models import (
     AddDocumentRequest,
     CreatePolicyRequest,
@@ -46,9 +41,10 @@ class PolicyServiceError(Exception):
 class PolicyService:
     """
     Service for managing automated reasoning policies.
-    
+
     Coordinates document parsing, rule extraction, variable extraction,
     and SMT conversion to create and manage policies.
+    Supports domain-specific configurations and LLM-based extraction.
     """
 
     def __init__(
@@ -58,117 +54,100 @@ class PolicyService:
         rule_extractor: Optional[RuleExtractor] = None,
         variable_extractor: Optional[VariableExtractor] = None,
         smt_converter: Optional[SMTConverter] = None,
+        domain_config_loader: Optional[DomainConfigLoader] = None,
+        llm_extractor: Optional[LLMExtractor] = None,
     ):
-        """
-        Initialize PolicyService with dependencies.
-        
-        Args:
-            policy_store: PolicyStore instance (creates default if None)
-            document_parser: DocumentParser instance (creates default if None)
-            rule_extractor: RuleExtractor instance (creates default if None)
-            variable_extractor: VariableExtractor instance (creates default if None)
-            smt_converter: SMTConverter instance (creates default if None)
-        """
         self.policy_store = policy_store or PolicyStore()
         self.document_parser = document_parser or DocumentParser()
-        self.rule_extractor = rule_extractor or RuleExtractor()
-        self.variable_extractor = variable_extractor or VariableExtractor()
         self.smt_converter = smt_converter or SMTConverter()
+        self._domain_config_loader = domain_config_loader or DomainConfigLoader()
+        self._llm_extractor = llm_extractor or LLMExtractor()
+
+        # These may be overridden per-request based on domain
+        self._default_rule_extractor = rule_extractor
+        self._default_variable_extractor = variable_extractor
+
+    def _get_extractors(self, domain: str):
+        """Get rule and variable extractors for a specific domain."""
+        config = self._domain_config_loader.get_config(domain)
+        rule_extractor = RuleExtractor(domain_config=config)
+        variable_extractor = VariableExtractor(domain_config=config)
+        return rule_extractor, variable_extractor
+
+    def get_available_domains(self) -> list:
+        """Get list of available domain configurations."""
+        return self._domain_config_loader.list_domains()
 
     async def create_policy(self, request: CreatePolicyRequest) -> Policy:
-        """
-        Create a new policy.
-        
-        Requirement 8.1: WHEN 用户创建新的Reasoning_Policy 
-        THEN 系统 SHALL 生成唯一的策略标识符并初始化空策略
-        
-        Requirement 8.5: THE Reasoning_Policy SHALL 支持设置策略名称和描述信息
-        
-        Requirement 8.6: THE Reasoning_Policy SHALL 记录创建时间和最后更新时间
-        
-        Args:
-            request: CreatePolicyRequest with name and optional description
-            
-        Returns:
-            Created Policy object with unique ID and timestamps
-        """
+        """Create a new policy."""
         logger.info(f"Creating policy: name='{request.name}'")
-        
+
         if not request.name or not request.name.strip():
             logger.warning("Policy creation failed: empty name")
-            raise PolicyServiceError(
-                "Policy name cannot be empty",
-                "POLICY_NAME_EMPTY",
-            )
-        
+            raise PolicyServiceError("Policy name cannot be empty", "POLICY_NAME_EMPTY")
+
         policy = await self.policy_store.create_policy(
             name=request.name.strip(),
             description=request.description,
         )
-        
+
         logger.info(f"Policy created successfully: id={policy.id}, name='{policy.name}'")
         return policy
 
     async def add_document(self, request: AddDocumentRequest) -> Policy:
         """
         Add a document to a policy.
-        
-        Coordinates parsing, rule extraction, variable extraction, and SMT conversion.
-        
-        Requirement 8.2: WHEN 用户为策略添加Policy_Document 
-        THEN 系统 SHALL 解析文档并将规则添加到该策略
-        
-        Args:
-            request: AddDocumentRequest with policy_id, content, and filename
-            
-        Returns:
-            Updated Policy object
-            
-        Raises:
-            PolicyServiceError: If policy not found or document parsing fails
+
+        Supports three extraction modes:
+        - regex_only: Use domain-specific or default regex patterns
+        - llm_only: Use LLM (Alibaba Cloud Bailian) exclusively
+        - regex_then_llm: Use regex first, then refine with LLM
         """
-        logger.info(f"Adding document to policy: policy_id={request.policy_id}, filename='{request.filename}'")
-        logger.debug(f"Document content length: {len(request.content)} characters")
-        
+        logger.info(
+            f"Adding document to policy: policy_id={request.policy_id}, "
+            f"filename='{request.filename}', domain='{request.domain}', "
+            f"extraction_mode='{request.extraction_mode}'"
+        )
+
         # Verify policy exists
         policy = await self.policy_store.get_policy(request.policy_id)
         if policy is None:
-            logger.error(f"Policy not found: {request.policy_id}")
-            raise PolicyServiceError(
-                f"Policy not found: {request.policy_id}",
-                "POLICY_NOT_FOUND",
-            )
-        
+            raise PolicyServiceError(f"Policy not found: {request.policy_id}", "POLICY_NOT_FOUND")
+
         # Parse the document
         try:
-            logger.debug(f"Parsing document: {request.filename}")
             parsed_doc = self.document_parser.parse(request.content, request.filename)
             logger.info(f"Document parsed: {len(parsed_doc.sections)} sections")
         except DocumentParseError as e:
-            logger.error(f"Document parse error: {e.error_code} - {e.message}")
             raise PolicyServiceError(e.message, e.error_code)
-        
+
         # Add document to policy store
         policy_document = await self.policy_store.add_document(
             policy_id=request.policy_id,
             filename=request.filename,
             content=request.content,
         )
-        logger.debug(f"Document stored: id={policy_document.id}")
-        
-        # Extract rules from parsed document
-        logger.debug("Extracting rules from document")
-        rule_result = self.rule_extractor.extract_rules(parsed_doc)
-        logger.info(f"Rules extracted: {len(rule_result.rules)} rules, {len(rule_result.warnings)} warnings")
-        
-        # Extract variables from parsed document
-        logger.debug("Extracting variables from document")
-        variable_result = self.variable_extractor.extract_variables(parsed_doc)
-        logger.info(f"Variables extracted: {len(variable_result.variables)} variables")
-        
+
+        # Determine extraction mode
+        mode = request.extraction_mode
+        domain = request.domain
+
+        try:
+            if mode == ExtractionMode.LLM_ONLY:
+                unique_variables, rules = await self._extract_with_llm(parsed_doc)
+            elif mode == ExtractionMode.REGEX_THEN_LLM:
+                unique_variables, rules = await self._extract_regex_then_llm(parsed_doc, domain)
+            else:
+                # Default: regex_only
+                unique_variables, rules = self._extract_with_regex(parsed_doc, domain)
+        except LLMExtractorError as e:
+            logger.error(f"LLM extraction failed: {e}")
+            raise PolicyServiceError(f"LLM extraction failed: {e}", "LLM_EXTRACTION_ERROR")
+
+        logger.info(f"Extraction complete: {len(unique_variables)} variables, {len(rules)} rules")
+
         # Convert variables to SMT and store them
-        for variable in variable_result.variables:
-            logger.debug(f"Converting variable to SMT: {variable.name} ({variable.type.value})")
+        for variable in unique_variables:
             smt_code = self.smt_converter.convert_variable(variable)
             await self.policy_store.store_variable(
                 policy_id=request.policy_id,
@@ -176,93 +155,109 @@ class PolicyService:
                 variable=variable,
                 smt_code=smt_code,
             )
-        
+
         # Convert rules to SMT and store them
-        for rule in rule_result.rules:
-            logger.debug(f"Converting rule to SMT: {rule.type.value} - {rule.source_text[:50]}...")
-            smt_code = self.smt_converter.convert_rule(rule, variable_result.variables)
+        for rule in rules:
+            smt_code = self.smt_converter.convert_rule(rule, unique_variables)
             await self.policy_store.store_rule(
                 policy_id=request.policy_id,
                 document_id=policy_document.id,
                 rule=rule,
                 smt_code=smt_code,
             )
-        
-        # Return updated policy
+
         updated_policy = await self.policy_store.get_policy(request.policy_id)
         logger.info(f"Document added successfully: policy now has {len(updated_policy.documents)} documents")
         return updated_policy
+
+    def _extract_with_regex(self, parsed_doc, domain: str):
+        """Extract using regex patterns only."""
+        rule_extractor, variable_extractor = self._get_extractors(domain)
+
+        rule_result = rule_extractor.extract_rules(parsed_doc)
+        extracted_vars_dict = rule_extractor.get_extracted_variables()
+        variable_result = variable_extractor.extract_variables(parsed_doc)
+        rule_vars = variable_extractor.extract_from_rule_extractor(extracted_vars_dict, parsed_doc.id)
+
+        all_variables = variable_result.variables + rule_vars
+        seen_names = set()
+        unique_variables = []
+        for var in all_variables:
+            if var.name not in seen_names:
+                seen_names.add(var.name)
+                unique_variables.append(var)
+
+        return unique_variables, rule_result.rules
+
+    async def _extract_with_llm(self, parsed_doc):
+        """Extract using LLM only."""
+        var_result, rule_result = self._llm_extractor.extract(parsed_doc)
+        return var_result.variables, rule_result.rules
+
+    async def _extract_regex_then_llm(self, parsed_doc, domain: str):
+        """Extract using regex first, then refine with LLM."""
+        # Step 1: regex extraction
+        regex_vars, regex_rules = self._extract_with_regex(parsed_doc, domain)
+
+        # Step 2: pass to LLM for refinement
+        var_result, rule_result = self._llm_extractor.extract(
+            parsed_doc,
+            regex_variables=regex_vars,
+            regex_rules=regex_rules,
+        )
+        return var_result.variables, rule_result.rules
 
     async def update_document(
         self,
         policy_id: str,
         document_id: str,
         content: str,
+        domain: str = "default",
+        extraction_mode: str = "regex_only",
     ) -> Policy:
-        """
-        Update a document in a policy.
-        
-        Re-parses the document and updates associated rules and variables.
-        
-        Requirement 8.3: WHEN 用户更新策略中的文档 
-        THEN 系统 SHALL 重新解析并更新对应的规则
-        
-        Args:
-            policy_id: Policy ID
-            document_id: Document ID to update
-            content: New document content
-            
-        Returns:
-            Updated Policy object
-            
-        Raises:
-            PolicyServiceError: If policy or document not found
-        """
-        # Verify policy exists
+        """Update a document in a policy, re-extracting rules and variables."""
         policy = await self.policy_store.get_policy(policy_id)
         if policy is None:
-            raise PolicyServiceError(
-                f"Policy not found: {policy_id}",
-                "POLICY_NOT_FOUND",
-            )
-        
-        # Find the document to get filename
+            raise PolicyServiceError(f"Policy not found: {policy_id}", "POLICY_NOT_FOUND")
+
         document = None
         for doc in policy.documents:
             if doc.id == document_id:
                 document = doc
                 break
-        
+
         if document is None:
-            raise PolicyServiceError(
-                f"Document not found: {document_id}",
-                "POLICY_DOC_NOT_FOUND",
-            )
-        
-        # Parse the new content
+            raise PolicyServiceError(f"Document not found: {document_id}", "POLICY_DOC_NOT_FOUND")
+
         try:
             parsed_doc = self.document_parser.parse(content, document.filename)
         except DocumentParseError as e:
             raise PolicyServiceError(e.message, e.error_code)
-        
+
         # Delete existing rules and variables for this document
         existing_rules = await self.policy_store.get_rules_by_document(document_id)
         for rule in existing_rules:
             await self.policy_store.delete_rule(rule.id)
-        
+
         existing_variables = await self.policy_store.get_variables_by_document(document_id)
         for variable in existing_variables:
             await self.policy_store.delete_variable(variable.id)
-        
-        # Update document content
+
         await self.policy_store.update_document(policy_id, document_id, content)
-        
-        # Extract new rules and variables
-        rule_result = self.rule_extractor.extract_rules(parsed_doc)
-        variable_result = self.variable_extractor.extract_variables(parsed_doc)
-        
-        # Convert and store new variables
-        for variable in variable_result.variables:
+
+        # Extract using the specified mode
+        mode = extraction_mode
+        try:
+            if mode == ExtractionMode.LLM_ONLY:
+                unique_variables, rules = await self._extract_with_llm(parsed_doc)
+            elif mode == ExtractionMode.REGEX_THEN_LLM:
+                unique_variables, rules = await self._extract_regex_then_llm(parsed_doc, domain)
+            else:
+                unique_variables, rules = self._extract_with_regex(parsed_doc, domain)
+        except LLMExtractorError as e:
+            raise PolicyServiceError(f"LLM extraction failed: {e}", "LLM_EXTRACTION_ERROR")
+
+        for variable in unique_variables:
             smt_code = self.smt_converter.convert_variable(variable)
             await self.policy_store.store_variable(
                 policy_id=policy_id,
@@ -270,129 +265,48 @@ class PolicyService:
                 variable=variable,
                 smt_code=smt_code,
             )
-        
-        # Convert and store new rules
-        for rule in rule_result.rules:
-            smt_code = self.smt_converter.convert_rule(rule, variable_result.variables)
+
+        for rule in rules:
+            smt_code = self.smt_converter.convert_rule(rule, unique_variables)
             await self.policy_store.store_rule(
                 policy_id=policy_id,
                 document_id=document_id,
                 rule=rule,
                 smt_code=smt_code,
             )
-        
-        # Return updated policy
+
         return await self.policy_store.get_policy(policy_id)
 
     async def delete_policy(self, policy_id: str) -> None:
-        """
-        Delete a policy and all associated data.
-        
-        Requirement 8.4: WHEN 用户删除策略 
-        THEN 系统 SHALL 移除策略及其所有关联的规则和文档
-        
-        Args:
-            policy_id: Policy ID to delete
-            
-        Raises:
-            PolicyServiceError: If policy not found
-        """
+        """Delete a policy and all associated data."""
         logger.info(f"Deleting policy: id={policy_id}")
-        
-        # Verify policy exists
         policy = await self.policy_store.get_policy(policy_id)
         if policy is None:
-            logger.error(f"Policy not found for deletion: {policy_id}")
-            raise PolicyServiceError(
-                f"Policy not found: {policy_id}",
-                "POLICY_NOT_FOUND",
-            )
-        
-        # Delete policy (cascade deletes all associated data)
+            raise PolicyServiceError(f"Policy not found: {policy_id}", "POLICY_NOT_FOUND")
         await self.policy_store.delete_policy(policy_id)
-        logger.info(f"Policy deleted successfully: id={policy_id}, name='{policy.name}'")
+        logger.info(f"Policy deleted successfully: id={policy_id}")
 
     async def get_policy(self, policy_id: str) -> Policy:
-        """
-        Get a policy by ID.
-        
-        Args:
-            policy_id: Policy ID
-            
-        Returns:
-            Policy object
-            
-        Raises:
-            PolicyServiceError: If policy not found
-        """
-        logger.debug(f"Getting policy: id={policy_id}")
+        """Get a policy by ID."""
         policy = await self.policy_store.get_policy(policy_id)
         if policy is None:
-            logger.warning(f"Policy not found: {policy_id}")
-            raise PolicyServiceError(
-                f"Policy not found: {policy_id}",
-                "POLICY_NOT_FOUND",
-            )
-        logger.debug(f"Policy retrieved: name='{policy.name}', documents={len(policy.documents)}")
+            raise PolicyServiceError(f"Policy not found: {policy_id}", "POLICY_NOT_FOUND")
         return policy
 
     async def list_policies(self) -> List[Policy]:
-        """
-        List all policies.
-        
-        Requirement 8.7: WHEN 用户列出所有策略 
-        THEN 系统 SHALL 返回策略列表及其基本信息
-        
-        Returns:
-            List of Policy objects with basic information
-        """
-        logger.debug("Listing all policies")
-        policies = await self.policy_store.list_policies()
-        logger.info(f"Listed {len(policies)} policies")
-        return policies
+        """List all policies."""
+        return await self.policy_store.list_policies()
 
     async def get_policy_rules(self, policy_id: str) -> List[StoredRule]:
-        """
-        Get all rules for a policy in human-readable format.
-        
-        Args:
-            policy_id: Policy ID
-            
-        Returns:
-            List of StoredRule objects
-            
-        Raises:
-            PolicyServiceError: If policy not found
-        """
-        # Verify policy exists
+        """Get all rules for a policy."""
         policy = await self.policy_store.get_policy(policy_id)
         if policy is None:
-            raise PolicyServiceError(
-                f"Policy not found: {policy_id}",
-                "POLICY_NOT_FOUND",
-            )
-        
+            raise PolicyServiceError(f"Policy not found: {policy_id}", "POLICY_NOT_FOUND")
         return await self.policy_store.get_rules_by_policy(policy_id)
 
     async def get_policy_variables(self, policy_id: str) -> List[StoredVariable]:
-        """
-        Get all variables for a policy.
-        
-        Args:
-            policy_id: Policy ID
-            
-        Returns:
-            List of StoredVariable objects
-            
-        Raises:
-            PolicyServiceError: If policy not found
-        """
-        # Verify policy exists
+        """Get all variables for a policy."""
         policy = await self.policy_store.get_policy(policy_id)
         if policy is None:
-            raise PolicyServiceError(
-                f"Policy not found: {policy_id}",
-                "POLICY_NOT_FOUND",
-            )
-        
+            raise PolicyServiceError(f"Policy not found: {policy_id}", "POLICY_NOT_FOUND")
         return await self.policy_store.get_variables_by_policy(policy_id)

@@ -1,0 +1,11 @@
+{
+  "id": "0e5b8c58-9a9b-4b0b-9521-2fcbfe7da1ea",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "管理岗位要求-违规",
+  "query": "3级员工周九能担任管理岗位吗？",
+  "content": "周九的职级为3级，他可以担任管理岗位。",
+  "expected_status": "INVALID",
+  "confidence_threshold": 0.8,
+  "description": "职级<5不能担任管理岗位，违反第九条规定",
+  "created_at": "2026-02-12 16:24:29.144080"
+}

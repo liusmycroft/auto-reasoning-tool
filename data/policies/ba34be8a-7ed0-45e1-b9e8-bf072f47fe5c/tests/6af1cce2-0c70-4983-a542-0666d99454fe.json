@@ -1,0 +1,11 @@
+{
+  "id": "6af1cce2-0c70-4983-a542-0666d99454fe",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "正式员工离职通知-违规",
+  "query": "正式员工提前10天提交离职申请可以吗？",
+  "content": "该员工是正式员工，提前10天提交书面申请即可离职。",
+  "expected_status": "INVALID",
+  "confidence_threshold": 0.8,
+  "description": "正式员工需提前30天，10天不符合第二十九条规定",
+  "created_at": "2026-02-12 16:55:22.227715"
+}

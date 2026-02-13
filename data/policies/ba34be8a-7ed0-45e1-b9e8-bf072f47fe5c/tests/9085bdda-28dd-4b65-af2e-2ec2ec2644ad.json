@@ -1,0 +1,11 @@
+{
+  "id": "9085bdda-28dd-4b65-af2e-2ec2ec2644ad",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "45岁以上体检-合规",
+  "query": "48岁的员工每年有几次免费体检？",
+  "content": "该员工年龄大于等于45岁，每年享受2次免费体检。",
+  "expected_status": "VALID",
+  "confidence_threshold": 0.8,
+  "description": "年龄>=45享受2次体检，符合第十九条",
+  "created_at": "2026-02-12 16:55:22.227856"
+}

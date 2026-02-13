@@ -1,0 +1,49 @@
+{
+  "domain": "default",
+  "display_name": "默认（通用）",
+  "description": "通用的正则表达式配置，不包含特定领域知识。通过捕捉文档中的条件句式和数值比较来提取规则和变量。",
+  "conditional_patterns": [
+    {"pattern": "只有(.+?)才(?:能|可以|有|享受)(.+)", "label": "only_if"},
+    {"pattern": "如果(.+?)(?:则|那么|就)(.+)", "label": "if_then"},
+    {"pattern": "当(.+?)时[,，]?\\s*(.+)", "label": "when_then"},
+    {"pattern": "若(.+?)(?:则|那么|就)(.+)", "label": "if_then"},
+    {"pattern": "(.+?)的前提是(.+)", "label": "prerequisite"},
+    {"pattern": "only\\s+(.+?)\\s+can\\s+(.+)", "label": "only_can_en", "case_insensitive": true},
+    {"pattern": "if\\s+(.+?)\\s+then\\s+(.+)", "label": "if_then_en", "case_insensitive": true},
+    {"pattern": "when\\s+(.+?)[,]?\\s*(?:then\\s+)?(.+)", "label": "when_then_en", "case_insensitive": true}
+  ],
+  "universal_patterns": [
+    {"pattern": "所有(.+?)(?:都|必须|应该|需要)(.+)", "label": "all_zh"},
+    {"pattern": "每个(.+?)(?:都|必须|应该|需要)(.+)", "label": "every_zh"},
+    {"pattern": "任何(.+?)(?:都|必须|应该|需要)(.+)", "label": "any_zh"},
+    {"pattern": "all\\s+(.+?)\\s+(?:must|should|need\\s+to|have\\s+to)\\s+(.+)", "label": "all_en", "case_insensitive": true},
+    {"pattern": "every\\s+(.+?)\\s+(?:must|should|need\\s+to|have\\s+to)\\s+(.+)", "label": "every_en", "case_insensitive": true},
+    {"pattern": "any\\s+(.+?)\\s+(?:must|should|need\\s+to|have\\s+to)\\s+(.+)", "label": "any_en", "case_insensitive": true}
+  ],
+  "comparison_patterns": [
+    {"pattern": "大于等于\\s*(\\d+(?:\\.\\d+)?)", "operator": ">="},
+    {"pattern": "小于等于\\s*(\\d+(?:\\.\\d+)?)", "operator": "<="},
+    {"pattern": "大于\\s*(\\d+(?:\\.\\d+)?)", "operator": ">"},
+    {"pattern": "小于\\s*(\\d+(?:\\.\\d+)?)", "operator": "<"},
+    {"pattern": "等于\\s*(\\d+(?:\\.\\d+)?)", "operator": "="},
+    {"pattern": "超过\\s*(\\d+(?:\\.\\d+)?)", "operator": ">"},
+    {"pattern": "不超过\\s*(\\d+(?:\\.\\d+)?)", "operator": "<="},
+    {"pattern": "不少于\\s*(\\d+(?:\\.\\d+)?)", "operator": ">="},
+    {"pattern": "不低于\\s*(\\d+(?:\\.\\d+)?)", "operator": ">="},
+    {"pattern": "不高于\\s*(\\d+(?:\\.\\d+)?)", "operator": "<="},
+    {"pattern": "至少\\s*(\\d+(?:\\.\\d+)?)", "operator": ">="},
+    {"pattern": "最多\\s*(\\d+(?:\\.\\d+)?)", "operator": "<="},
+    {"pattern": "(\\d+(?:\\.\\d+)?)\\s*以上", "operator": ">="},
+    {"pattern": "(\\d+(?:\\.\\d+)?)\\s*以下", "operator": "<="},
+    {"pattern": "(?:greater than or equal to|at least|no less than)\\s*(\\d+(?:\\.\\d+)?)", "operator": ">="},
+    {"pattern": "(?:less than or equal to|at most|no more than)\\s*(\\d+(?:\\.\\d+)?)", "operator": "<="},
+    {"pattern": "(?:greater than|more than|exceeds?)\\s*(\\d+(?:\\.\\d+)?)", "operator": ">"},
+    {"pattern": "(?:less than|fewer than|below)\\s*(\\d+(?:\\.\\d+)?)", "operator": "<"},
+    {"pattern": "(?:equals?|equal to|exactly)\\s*(\\d+(?:\\.\\d+)?)", "operator": "="}
+  ],
+  "boolean_attribute_patterns": {},
+  "numeric_attribute_patterns": [],
+  "variable_name_mappings": [],
+  "known_variables": {},
+  "rule_indicators": ["只有", "如果", "当", "若", "必须", "才能", "才可以", "则", "那么", "if", "when", "only", "must", "shall", "should"]
+}

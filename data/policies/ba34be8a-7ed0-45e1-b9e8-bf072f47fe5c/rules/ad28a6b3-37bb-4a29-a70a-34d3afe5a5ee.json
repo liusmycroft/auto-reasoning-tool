@@ -1,0 +1,33 @@
+{
+  "id": "ad28a6b3-37bb-4a29-a70a-34d3afe5a5ee",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "document_id": "da4e171b-9728-45a7-b141-f660f9580ed4",
+  "rule": {
+    "id": "ad28a6b3-37bb-4a29-a70a-34d3afe5a5ee",
+    "type": "conditional",
+    "condition": {
+      "subject": "probation_score",
+      "predicate": "value",
+      "object": 80.0,
+      "operator": ">="
+    },
+    "conclusion": {
+      "subject": "probation_passed",
+      "predicate": "is",
+      "object": true,
+      "operator": "="
+    },
+    "source_text": "第二条 如果员工试用期考核分数大于等于80分则试用期通过",
+    "source_location": {
+      "document_id": "3848836d-afe2-4ff5-bdc3-06e731a6ed3c",
+      "section_index": 0,
+      "line_number": 8
+    },
+    "referenced_variables": [
+      "probation_score",
+      "probation_passed"
+    ]
+  },
+  "smt_code": "(assert (=> (>= probation_score 80) (= probation_passed true)))",
+  "created_at": "2026-02-12 16:24:28.569877"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "bc63a935-eb6b-4d11-b2e7-9a7c25d70d48",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "document_id": "da4e171b-9728-45a7-b141-f660f9580ed4",
+  "variable": {
+    "id": "bc63a935-eb6b-4d11-b2e7-9a7c25d70d48",
+    "name": "age",
+    "type": "INT",
+    "description": "如果员工年龄大于等于45岁则每年享受2次免费体检",
+    "enum_options": null,
+    "source_text": "如果员工年龄大于等于45岁则每年享受2次免费体检",
+    "source_location": {
+      "document_id": "3848836d-afe2-4ff5-bdc3-06e731a6ed3c",
+      "section_index": 0,
+      "line_number": 71
+    },
+    "translation_hints": null
+  },
+  "smt_code": "(declare-const age Int)",
+  "created_at": "2026-02-12 16:24:28.445406"
+}

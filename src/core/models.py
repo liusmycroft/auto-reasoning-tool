@@ -484,6 +484,8 @@ class AddDocumentRequest(BaseModel):
     policy_id: str
     content: str
     filename: str
+    domain: str = "default"  # Domain config to use (e.g. 'hr', 'legal', 'medical', 'default')
+    extraction_mode: str = "regex_only"  # 'regex_only', 'llm_only', 'regex_then_llm'
 
 
 class ValidateRequest(BaseModel):

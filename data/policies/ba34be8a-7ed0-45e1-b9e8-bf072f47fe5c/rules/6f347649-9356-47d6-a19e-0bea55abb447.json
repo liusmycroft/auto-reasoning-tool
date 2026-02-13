@@ -1,0 +1,33 @@
+{
+  "id": "6f347649-9356-47d6-a19e-0bea55abb447",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "document_id": "da4e171b-9728-45a7-b141-f660f9580ed4",
+  "rule": {
+    "id": "6f347649-9356-47d6-a19e-0bea55abb447",
+    "type": "conditional",
+    "condition": {
+      "subject": "job_level",
+      "predicate": "value",
+      "object": 5.0,
+      "operator": ">="
+    },
+    "conclusion": {
+      "subject": "is_manager",
+      "predicate": "is",
+      "object": true,
+      "operator": null
+    },
+    "source_text": "第九条 只有职级大于等于5级的员工才能担任管理岗位",
+    "source_location": {
+      "document_id": "3848836d-afe2-4ff5-bdc3-06e731a6ed3c",
+      "section_index": 0,
+      "line_number": 36
+    },
+    "referenced_variables": [
+      "is_manager",
+      "job_level"
+    ]
+  },
+  "smt_code": "(assert (=> (>= job_level 5) (= is_manager true)))",
+  "created_at": "2026-02-12 16:24:28.648711"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "e176f09b-8421-413b-8cfa-6b795ddc3054",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "工龄津贴-合规",
+  "query": "工作了12年的员工能享受多少工龄津贴？",
+  "content": "该员工工作年限大于等于10年，每月享受1000元工龄津贴。",
+  "expected_status": "VALID",
+  "confidence_threshold": 0.8,
+  "description": "工龄>=10年享受1000元/月工龄津贴，符合第三十八条规定",
+  "created_at": "2026-02-12 16:24:29.145908"
+}

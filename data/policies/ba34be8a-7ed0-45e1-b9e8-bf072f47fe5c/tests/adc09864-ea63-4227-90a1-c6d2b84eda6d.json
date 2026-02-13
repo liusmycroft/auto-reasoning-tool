@@ -1,0 +1,11 @@
+{
+  "id": "adc09864-ea63-4227-90a1-c6d2b84eda6d",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "迟到扣绩效-合规",
+  "query": "员工本月迟到了5次，会有什么处罚？",
+  "content": "该员工每月迟到次数超过3次，扣除当月绩效分数。",
+  "expected_status": "VALID",
+  "confidence_threshold": 0.8,
+  "description": "迟到>3次扣绩效，符合第二十条规定",
+  "created_at": "2026-02-12 16:55:22.227251"
+}

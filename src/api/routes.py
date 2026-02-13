@@ -49,11 +49,15 @@ class AddDocumentRequestBody(BaseModel):
     """Request body for adding a document to a policy."""
     content: str = Field(..., min_length=1, description="Document content")
     filename: str = Field(..., min_length=1, description="Document filename")
+    domain: str = Field("default", description="Knowledge domain (e.g. 'hr', 'legal', 'medical', 'default')")
+    extraction_mode: str = Field("regex_only", description="Extraction mode: 'regex_only', 'llm_only', 'regex_then_llm'")
 
 
 class UpdateDocumentRequestBody(BaseModel):
     """Request body for updating a document."""
     content: str = Field(..., min_length=1, description="New document content")
+    domain: str = Field("default", description="Knowledge domain")
+    extraction_mode: str = Field("regex_only", description="Extraction mode: 'regex_only', 'llm_only', 'regex_then_llm'")
 
 
 class ValidateRequestBody(BaseModel):
@@ -157,6 +161,20 @@ def set_services(
 # ============================================================================
 # Policy Management Endpoints
 # ============================================================================
+
+
+@policy_router.get(
+    "/domains",
+    summary="List available knowledge domains",
+)
+async def list_domains():
+    """
+    List all available knowledge domain configurations.
+
+    Returns a list of domains that can be used when adding documents.
+    """
+    service = get_policy_service()
+    return service.get_available_domains()
 
 
 @policy_router.post(
@@ -305,6 +323,8 @@ async def add_document(policy_id: str, request: AddDocumentRequestBody) -> Polic
                 policy_id=policy_id,
                 content=request.content,
                 filename=request.filename,
+                domain=request.domain,
+                extraction_mode=request.extraction_mode,
             )
         )
         return policy
@@ -351,6 +371,8 @@ async def update_document(
             policy_id=policy_id,
             document_id=document_id,
             content=request.content,
+            domain=request.domain,
+            extraction_mode=request.extraction_mode,
         )
         return policy
     except PolicyServiceError as e:

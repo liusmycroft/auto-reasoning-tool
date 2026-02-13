@@ -1,0 +1,33 @@
+{
+  "id": "c966d4a9-51a3-493c-867a-234a67203b5e",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "document_id": "da4e171b-9728-45a7-b141-f660f9580ed4",
+  "rule": {
+    "id": "c966d4a9-51a3-493c-867a-234a67203b5e",
+    "type": "conditional",
+    "condition": {
+      "subject": "work_years",
+      "predicate": "value",
+      "object": 10.0,
+      "operator": ">="
+    },
+    "conclusion": {
+      "subject": "is_resigned",
+      "predicate": "is",
+      "object": true,
+      "operator": "="
+    },
+    "source_text": "第三十二条 如果员工工作年限大于等于10年则离职时获得经济补偿金",
+    "source_location": {
+      "document_id": "3848836d-afe2-4ff5-bdc3-06e731a6ed3c",
+      "section_index": 0,
+      "line_number": 128
+    },
+    "referenced_variables": [
+      "work_years",
+      "is_resigned"
+    ]
+  },
+  "smt_code": "(assert (=> (>= work_years 10) (= is_resigned true)))",
+  "created_at": "2026-02-12 16:24:28.957286"
+}

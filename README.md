@@ -33,7 +33,7 @@ API 将在 http://localhost:8000 启动，访问 http://localhost:8000/docs 查�
 python -m src.webui.app
 ```
 
-Web UI 将在 http://localhost:7860 启动。
+Web UI 将在 http://localhost:7860 启动（Vue.js 前端 + FastAPI 后端）。
 
 ## 项目结构
 
@@ -61,7 +61,8 @@ smt-guardrails/
 │   │   ├── policy_store.py    # 策略存储
 │   │   └── test_case_store.py # 测试用例存储
 │   └── webui/                  # Web UI
-│       └── app.py             # Gradio 应用
+│       ├── app.py             # FastAPI 后端
+│       └── static/            # Vue.js 前端静态文件
 ├── tests/                      # 测试文件
 ├── data/                       # 数据存储目录
 ├── logs/                       # 日志目录

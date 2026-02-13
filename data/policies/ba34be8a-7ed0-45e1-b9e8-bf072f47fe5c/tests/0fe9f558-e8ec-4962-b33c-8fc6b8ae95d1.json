@@ -1,0 +1,11 @@
+{
+  "id": "0fe9f558-e8ec-4962-b33c-8fc6b8ae95d1",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "8级员工薪资-违规",
+  "query": "8级员工的基本月薪是多少？",
+  "content": "该员工职级大于等于8级，基本月薪为20000元。",
+  "expected_status": "INVALID",
+  "confidence_threshold": 0.8,
+  "description": "职级>=8月薪不低于30000元，20000元违反第十四条",
+  "created_at": "2026-02-12 16:55:22.228006"
+}

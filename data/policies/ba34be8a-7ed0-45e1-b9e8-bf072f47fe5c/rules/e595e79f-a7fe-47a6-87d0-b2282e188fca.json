@@ -1,0 +1,33 @@
+{
+  "id": "e595e79f-a7fe-47a6-87d0-b2282e188fca",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "document_id": "da4e171b-9728-45a7-b141-f660f9580ed4",
+  "rule": {
+    "id": "e595e79f-a7fe-47a6-87d0-b2282e188fca",
+    "type": "conditional",
+    "condition": {
+      "subject": "probation_score",
+      "predicate": "value",
+      "object": 60.0,
+      "operator": "<"
+    },
+    "conclusion": {
+      "subject": "probation_passed",
+      "predicate": "is",
+      "object": false,
+      "operator": "="
+    },
+    "source_text": "如果员工试用期考核分数小于60分则试用期不通过",
+    "source_location": {
+      "document_id": "3848836d-afe2-4ff5-bdc3-06e731a6ed3c",
+      "section_index": 0,
+      "line_number": 9
+    },
+    "referenced_variables": [
+      "probation_score",
+      "probation_passed"
+    ]
+  },
+  "smt_code": "(assert (=> (< probation_score 60) (= probation_passed false)))",
+  "created_at": "2026-02-12 16:24:28.584081"
+}

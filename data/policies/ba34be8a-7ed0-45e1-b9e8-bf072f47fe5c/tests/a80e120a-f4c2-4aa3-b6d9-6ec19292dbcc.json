@@ -1,0 +1,11 @@
+{
+  "id": "a80e120a-f4c2-4aa3-b6d9-6ec19292dbcc",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "培训时长-合规",
+  "query": "正式员工每年需要多少培训时长？",
+  "content": "正式员工每年享受不少于24小时的职业培训。培训时长为24小时。",
+  "expected_status": "VALID",
+  "confidence_threshold": 0.8,
+  "description": "正式员工培训>=24小时，符合第三十四条规定",
+  "created_at": "2026-02-12 16:24:29.145442"
+}

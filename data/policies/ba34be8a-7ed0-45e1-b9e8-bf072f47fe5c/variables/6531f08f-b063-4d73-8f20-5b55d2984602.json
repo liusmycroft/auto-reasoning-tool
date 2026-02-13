@@ -1,0 +1,21 @@
+{
+  "id": "6531f08f-b063-4d73-8f20-5b55d2984602",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "document_id": "da4e171b-9728-45a7-b141-f660f9580ed4",
+  "variable": {
+    "id": "6531f08f-b063-4d73-8f20-5b55d2984602",
+    "name": "performance_deduction",
+    "type": "BOOL",
+    "description": "是否扣除绩效分数",
+    "enum_options": null,
+    "source_text": "扣除当月绩效分数20分",
+    "source_location": {
+      "document_id": "3848836d-afe2-4ff5-bdc3-06e731a6ed3c",
+      "section_index": 0,
+      "line_number": 0
+    },
+    "translation_hints": null
+  },
+  "smt_code": "(declare-const performance_deduction Bool)",
+  "created_at": "2026-02-12 16:24:28.456717"
+}

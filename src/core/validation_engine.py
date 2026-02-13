@@ -526,8 +526,14 @@ class ValidationEngine:
             )
         
         # Combine policy SMT with answer assertions
-        logger.debug(f"Combining SMT code: {len(policy_smt.declarations)} declarations, {len(policy_smt.assertions)} assertions, {len(analysis_result.smt_assertions)} answer assertions")
+        logger.info(f"Combining SMT code: {len(policy_smt.declarations)} declarations, {len(policy_smt.assertions)} rule assertions, {len(analysis_result.smt_assertions)} answer assertions")
         combined_smt = self.combine_smt(policy_smt, analysis_result.smt_assertions)
+        
+        # Log the full combined SMT code
+        logger.info("========== 完整SMT-LIB代码（传入Z3求解器） ==========")
+        for line in combined_smt.split('\n'):
+            if line.strip():
+                logger.info(f"  {line}")
         
         # Configure solver options
         solver_options = SolverOptions(
@@ -537,9 +543,21 @@ class ValidationEngine:
         )
         
         # Call the solver
-        logger.debug(f"Calling Z3 solver: timeout={options.timeout_ms}ms")
+        logger.info(f"========== 调用Z3求解器 (timeout={options.timeout_ms}ms) ==========")
         solver_result = await self._solver.check_sat(combined_smt, solver_options)
-        logger.debug(f"Solver result: type={solver_result.type.value}")
+        
+        # Log the full solver response
+        logger.info(f"========== Z3求解器响应 ==========")
+        logger.info(f"  结果类型: {solver_result.type.value}")
+        if solver_result.model:
+            logger.info(f"  模型(Model):")
+            for line in solver_result.model.split('\n'):
+                if line.strip():
+                    logger.info(f"    {line}")
+        if solver_result.unsat_core:
+            logger.info(f"  UNSAT Core: {solver_result.unsat_core}")
+        if solver_result.reason:
+            logger.info(f"  原因: {solver_result.reason}")
         
         # Interpret the result
         status, violated_rules, hallucinations, explanation = self.interpret_result(

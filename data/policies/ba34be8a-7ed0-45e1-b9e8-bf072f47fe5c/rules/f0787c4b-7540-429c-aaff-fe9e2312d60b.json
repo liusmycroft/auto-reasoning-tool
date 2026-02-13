@@ -1,0 +1,33 @@
+{
+  "id": "f0787c4b-7540-429c-aaff-fe9e2312d60b",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "document_id": "da4e171b-9728-45a7-b141-f660f9580ed4",
+  "rule": {
+    "id": "f0787c4b-7540-429c-aaff-fe9e2312d60b",
+    "type": "conditional",
+    "condition": {
+      "subject": "job_level",
+      "predicate": "value",
+      "object": 8.0,
+      "operator": ">="
+    },
+    "conclusion": {
+      "subject": "management_allowance",
+      "predicate": "value",
+      "object": 5000.0,
+      "operator": ">="
+    },
+    "source_text": "如果员工职级大于等于8级且担任高级管理岗位则每月享受5000元管理津贴",
+    "source_location": {
+      "document_id": "3848836d-afe2-4ff5-bdc3-06e731a6ed3c",
+      "section_index": 0,
+      "line_number": 157
+    },
+    "referenced_variables": [
+      "management_allowance",
+      "job_level"
+    ]
+  },
+  "smt_code": "(assert (=> (>= job_level 8) (>= management_allowance 5000)))",
+  "created_at": "2026-02-12 16:24:29.087987"
+}

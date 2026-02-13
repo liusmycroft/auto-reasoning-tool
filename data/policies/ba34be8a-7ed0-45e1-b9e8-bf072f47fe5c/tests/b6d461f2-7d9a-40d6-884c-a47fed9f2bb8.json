@@ -1,0 +1,11 @@
+{
+  "id": "b6d461f2-7d9a-40d6-884c-a47fed9f2bb8",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "5级员工管理培训-合规",
+  "query": "5级员工每年有多少培训时长？",
+  "content": "该员工职级大于等于5级，每年享受不少于40小时的管理培训。",
+  "expected_status": "VALID",
+  "confidence_threshold": 0.8,
+  "description": "职级>=5享受40小时管理培训，符合第三十五条",
+  "created_at": "2026-02-12 16:55:22.227410"
+}

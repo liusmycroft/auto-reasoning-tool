@@ -1,0 +1,33 @@
+{
+  "id": "73891d6e-3b5d-4b7d-9be4-3b30f8b64395",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "document_id": "da4e171b-9728-45a7-b141-f660f9580ed4",
+  "rule": {
+    "id": "73891d6e-3b5d-4b7d-9be4-3b30f8b64395",
+    "type": "conditional",
+    "condition": {
+      "subject": "job_level",
+      "predicate": "value",
+      "object": 5.0,
+      "operator": ">="
+    },
+    "conclusion": {
+      "subject": "management_allowance",
+      "predicate": "value",
+      "object": 2000.0,
+      "operator": ">="
+    },
+    "source_text": "第三十九条 如果员工职级大于等于5级且担任管理岗位则每月享受2000元管理津贴",
+    "source_location": {
+      "document_id": "3848836d-afe2-4ff5-bdc3-06e731a6ed3c",
+      "section_index": 0,
+      "line_number": 156
+    },
+    "referenced_variables": [
+      "management_allowance",
+      "job_level"
+    ]
+  },
+  "smt_code": "(assert (=> (>= job_level 5) (>= management_allowance 2000)))",
+  "created_at": "2026-02-12 16:24:29.072242"
+}

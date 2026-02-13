@@ -1,0 +1,21 @@
+{
+  "id": "4039c5bd-a140-47d4-83c6-821539f5e26e",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "document_id": "da4e171b-9728-45a7-b141-f660f9580ed4",
+  "variable": {
+    "id": "4039c5bd-a140-47d4-83c6-821539f5e26e",
+    "name": "no_bonus",
+    "type": "BOOL",
+    "description": "是否没有年终奖金",
+    "enum_options": null,
+    "source_text": "没有年终奖金",
+    "source_location": {
+      "document_id": "3848836d-afe2-4ff5-bdc3-06e731a6ed3c",
+      "section_index": 0,
+      "line_number": 0
+    },
+    "translation_hints": null
+  },
+  "smt_code": "(declare-const no_bonus Bool)",
+  "created_at": "2026-02-12 16:24:28.474839"
+}

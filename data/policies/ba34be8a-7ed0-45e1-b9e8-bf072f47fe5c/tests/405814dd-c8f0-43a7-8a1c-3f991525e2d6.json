@@ -1,0 +1,11 @@
+{
+  "id": "405814dd-c8f0-43a7-8a1c-3f991525e2d6",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "试用期员工年假-合规",
+  "query": "试用期员工李四有多少天年假？",
+  "content": "李四是试用期员工，不是正式员工，他每年有3天带薪年假。",
+  "expected_status": "VALID",
+  "confidence_threshold": 0.8,
+  "description": "试用期员工只有3天年假，符合第四条规定",
+  "created_at": "2026-02-12 16:24:29.141662"
+}

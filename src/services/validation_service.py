@@ -159,7 +159,20 @@ class ValidationService:
             # Get policy SMT code
             op_logger.step("load_smt", "Loading policy SMT code")
             policy_smt = await self.policy_store.get_policy_smt(request.policy_id)
-            logger.debug(f"Policy SMT loaded: declarations={len(policy_smt.declarations)}, assertions={len(policy_smt.assertions)}, full_code_length={len(policy_smt.full_code)}")
+            logger.info(f"Policy SMT loaded: declarations={len(policy_smt.declarations)}, assertions={len(policy_smt.assertions)}")
+            
+            # Log all policy variables with SMT declarations
+            logger.info("========== 策略变量列表 ==========")
+            for i, var in enumerate(variables):
+                smt_decl = policy_smt.declarations[i] if i < len(policy_smt.declarations) else "N/A"
+                logger.info(f"  变量[{i+1}] {var.name} ({var.type.value}): {var.description} | SMT: {smt_decl}")
+            
+            # Log all policy rules with SMT assertions
+            logger.info("========== 策略规则列表 ==========")
+            for i, rule in enumerate(rules):
+                smt_assertion = policy_smt.assertions[i] if i < len(policy_smt.assertions) else "N/A"
+                logger.info(f"  规则[{i+1}] [{rule.type.value}] {rule.source_text}")
+                logger.info(f"    SMT-LIB: {smt_assertion}")
             
             # Analyze the answer
             op_logger.step("analyze_answer", "Analyzing LLM answer", answer_preview=request.answer[:100])
@@ -177,10 +190,15 @@ class ValidationService:
                 
                 # Log each assignment for debugging
                 for assignment in analysis_result.assignments:
-                    logger.debug(
-                        f"Variable assignment: {assignment.variable_name}={assignment.value} "
-                        f"(confidence={assignment.confidence:.2f}, source='{assignment.source_text[:50]}...')"
+                    logger.info(
+                        f"  变量赋值: {assignment.variable_name} = {assignment.value} "
+                        f"(置信度={assignment.confidence:.2f})"
                     )
+                
+                # Log the SMT assertions generated from the LLM answer
+                logger.info("========== LLM回答转换后的SMT-LIB断言 ==========")
+                for i, smt_assertion in enumerate(analysis_result.smt_assertions):
+                    logger.info(f"  回答断言[{i+1}]: {smt_assertion}")
             except AnswerAnalyzerError as e:
                 logger.error(f"Answer analysis error: {e}", exc_info=True)
                 raise ValidationServiceError(str(e), "VAL_ANALYSIS_ERROR")

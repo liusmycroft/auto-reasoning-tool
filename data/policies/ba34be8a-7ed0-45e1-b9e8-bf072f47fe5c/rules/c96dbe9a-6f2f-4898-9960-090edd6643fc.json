@@ -1,0 +1,33 @@
+{
+  "id": "c96dbe9a-6f2f-4898-9960-090edd6643fc",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "document_id": "da4e171b-9728-45a7-b141-f660f9580ed4",
+  "rule": {
+    "id": "c96dbe9a-6f2f-4898-9960-090edd6643fc",
+    "type": "conditional",
+    "condition": {
+      "subject": "company_dismissal",
+      "predicate": "is",
+      "object": true,
+      "operator": "="
+    },
+    "conclusion": {
+      "subject": "extra_compensation",
+      "predicate": "is",
+      "object": true,
+      "operator": null
+    },
+    "source_text": "第三十三条 如果员工因公司原因被辞退则额外获得2个月基本月薪作为补偿",
+    "source_location": {
+      "document_id": "3848836d-afe2-4ff5-bdc3-06e731a6ed3c",
+      "section_index": 0,
+      "line_number": 132
+    },
+    "referenced_variables": [
+      "extra_compensation",
+      "company_dismissal"
+    ]
+  },
+  "smt_code": "(assert (=> (= company_dismissal true) (= extra_compensation true)))",
+  "created_at": "2026-02-12 16:24:28.971528"
+}

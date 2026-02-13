@@ -344,6 +344,22 @@ class AnswerAnalyzer:
         
         return None
 
+    # Keyword mappings for variable detection
+    VARIABLE_KEYWORDS = {
+        "is_formal_employee": ["正式员工", "正式", "formal employee", "formal"],
+        "is_formal": ["正式", "formal"],
+        "is_temporary_employee": ["临时员工", "临时", "temporary employee", "temporary"],
+        "is_temporary": ["临时", "temporary"],
+        "is_fulltime": ["全职", "fulltime", "full-time"],
+        "is_parttime": ["兼职", "parttime", "part-time"],
+        "vacation_days": ["休假", "假期", "年假", "vacation", "leave", "天"],
+        "age": ["年龄", "岁", "age", "years old"],
+        "work_years": ["工龄", "工作年限", "work years", "experience"],
+        "salary": ["薪资", "工资", "薪水", "salary", "wage"],
+        "must_retire": ["退休", "retire"],
+        "can_take_vacation": ["休假", "享受假期", "take vacation", "take leave"],
+    }
+
     def _find_variable_mentions(
         self,
         text: str,
@@ -363,6 +379,14 @@ class AnswerAnalyzer:
         text_lower = text.lower()
         
         for var in variables:
+            # Check for known keywords first
+            if var.name in self.VARIABLE_KEYWORDS:
+                for keyword in self.VARIABLE_KEYWORDS[var.name]:
+                    keyword_lower = keyword.lower()
+                    idx = text_lower.find(keyword_lower)
+                    if idx >= 0:
+                        mentions.append((var, keyword, idx, idx + len(keyword)))
+            
             # Check for variable name mention
             var_name_lower = var.name.lower()
             var_name_pattern = re.compile(
@@ -371,7 +395,8 @@ class AnswerAnalyzer:
             )
             
             for match in var_name_pattern.finditer(text_lower):
-                mentions.append((var, match.group(), match.start(), match.end()))
+                if not any(m[0] == var and abs(m[2] - match.start()) < 5 for m in mentions):
+                    mentions.append((var, match.group(), match.start(), match.end()))
             
             # Check for description keywords
             desc_words = self._normalize_text(var.description).split()

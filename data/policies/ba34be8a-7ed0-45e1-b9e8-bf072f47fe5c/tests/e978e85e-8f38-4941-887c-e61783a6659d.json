@@ -1,0 +1,11 @@
+{
+  "id": "e978e85e-8f38-4941-887c-e61783a6659d",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "正式员工年假-合规",
+  "query": "正式员工张三工作了3年，他今年有多少天带薪年假？",
+  "content": "张三是正式员工，工作年限为3年，他每年享受8天带薪年假。",
+  "expected_status": "VALID",
+  "confidence_threshold": 0.8,
+  "description": "正式员工基础5天+每年多1天×3年=8天，符合第十五条规定",
+  "created_at": "2026-02-12 16:24:29.141104"
+}

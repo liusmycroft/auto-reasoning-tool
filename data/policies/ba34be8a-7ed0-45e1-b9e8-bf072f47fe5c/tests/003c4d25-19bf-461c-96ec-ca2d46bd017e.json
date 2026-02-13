@@ -1,0 +1,11 @@
+{
+  "id": "003c4d25-19bf-461c-96ec-ca2d46bd017e",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "高薪要求-违规",
+  "query": "2级正式员工的月薪可以是多少？",
+  "content": "该员工是正式员工，职级为2级，基本月薪为5000元。",
+  "expected_status": "INVALID",
+  "confidence_threshold": 0.8,
+  "description": "正式员工月薪不低于8000元，5000元违反第十二条规定",
+  "created_at": "2026-02-12 16:24:29.144537"
+}

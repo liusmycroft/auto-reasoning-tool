@@ -1,0 +1,11 @@
+{
+  "id": "b96ea8b2-7d76-4267-b3b7-fc58b909f4e9",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "绩效D无年终奖-合规",
+  "query": "员工年度绩效分数为50分，他有年终奖金吗？",
+  "content": "该员工年度绩效分数小于60分，绩效等级为D，没有年终奖金。",
+  "expected_status": "VALID",
+  "confidence_threshold": 0.8,
+  "description": "绩效<60为D级，无年终奖，符合第二十六条和第二十七条",
+  "created_at": "2026-02-12 16:55:22.226766"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "39bb3082-3f8e-426e-93fa-be0ce8791ec1",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "退休年龄-合规",
+  "query": "员工王五今年60岁了，他需要退休吗？",
+  "content": "王五的年龄大于等于60岁，他必须退休。",
+  "expected_status": "VALID",
+  "confidence_threshold": 0.8,
+  "description": "年龄>=60必须退休，符合第三十条规定",
+  "created_at": "2026-02-12 16:24:29.142180"
+}

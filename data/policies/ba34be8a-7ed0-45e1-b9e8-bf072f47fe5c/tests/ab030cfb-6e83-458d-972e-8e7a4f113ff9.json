@@ -1,0 +1,11 @@
+{
+  "id": "ab030cfb-6e83-458d-972e-8e7a4f113ff9",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "试用期不通过-合规",
+  "query": "员工钱七试用期考核得了55分，结果如何？",
+  "content": "钱七的试用期考核分数小于60分，试用期不通过。",
+  "expected_status": "VALID",
+  "confidence_threshold": 0.8,
+  "description": "考核<60不通过，符合第二条规定",
+  "created_at": "2026-02-12 16:24:29.143134"
+}

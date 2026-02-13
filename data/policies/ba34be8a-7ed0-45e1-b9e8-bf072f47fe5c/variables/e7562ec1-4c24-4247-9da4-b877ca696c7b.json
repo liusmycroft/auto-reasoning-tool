@@ -1,0 +1,21 @@
+{
+  "id": "e7562ec1-4c24-4247-9da4-b877ca696c7b",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "document_id": "da4e171b-9728-45a7-b141-f660f9580ed4",
+  "variable": {
+    "id": "e7562ec1-4c24-4247-9da4-b877ca696c7b",
+    "name": "probation_score",
+    "type": "INT",
+    "description": "试用期考核分数",
+    "enum_options": null,
+    "source_text": "员工试用期考核分数大于等于60且小于80",
+    "source_location": {
+      "document_id": "3848836d-afe2-4ff5-bdc3-06e731a6ed3c",
+      "section_index": 0,
+      "line_number": 0
+    },
+    "translation_hints": null
+  },
+  "smt_code": "(declare-const probation_score Int)",
+  "created_at": "2026-02-12 16:24:28.446863"
+}

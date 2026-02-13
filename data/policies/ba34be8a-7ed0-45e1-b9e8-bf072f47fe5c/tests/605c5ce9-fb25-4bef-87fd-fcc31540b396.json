@@ -1,0 +1,11 @@
+{
+  "id": "605c5ce9-fb25-4bef-87fd-fcc31540b396",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "连续旷工-合规",
+  "query": "员工吴十连续旷工6天会怎样？",
+  "content": "吴十连续旷工天数超过5天，视为自动离职。",
+  "expected_status": "VALID",
+  "confidence_threshold": 0.8,
+  "description": "连续旷工>5天自动离职，符合第二十二条规定",
+  "created_at": "2026-02-12 16:24:29.144991"
+}

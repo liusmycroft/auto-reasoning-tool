@@ -1,0 +1,21 @@
+{
+  "id": "b93917e9-99da-4141-a5ca-4d16be8d4adc",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "document_id": "da4e171b-9728-45a7-b141-f660f9580ed4",
+  "variable": {
+    "id": "b93917e9-99da-4141-a5ca-4d16be8d4adc",
+    "name": "is_manager",
+    "type": "BOOL",
+    "description": "是否担任管理岗位",
+    "enum_options": null,
+    "source_text": "担任高级管理岗位",
+    "source_location": {
+      "document_id": "3848836d-afe2-4ff5-bdc3-06e731a6ed3c",
+      "section_index": 0,
+      "line_number": 0
+    },
+    "translation_hints": null
+  },
+  "smt_code": "(declare-const is_manager Bool)",
+  "created_at": "2026-02-12 16:24:28.451235"
+}

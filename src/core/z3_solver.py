@@ -87,7 +87,7 @@ class Z3Solver:
         Returns:
             SolverResult with the check result.
         """
-        logger.debug(f"Starting SAT check: timeout={options.timeout_ms}ms, code_length={len(smt_code)}, produce_unsat_cores={options.produce_unsat_cores}, produce_models={options.produce_models}")
+        logger.info(f"Z3求解器: 开始SAT检查, timeout={options.timeout_ms}ms, 代码长度={len(smt_code)}字符")
         
         try:
             # Create solver with options
@@ -95,23 +95,20 @@ class Z3Solver:
             
             # Set timeout (Z3 uses milliseconds)
             solver.set("timeout", options.timeout_ms)
-            logger.debug(f"Z3 solver configured: timeout={options.timeout_ms}ms")
             
             # Enable UNSAT core production if requested
             if options.produce_unsat_cores:
                 solver.set("unsat_core", True)
-                logger.debug("UNSAT core production enabled")
             
             # Parse and add assertions from SMT-LIB code
             try:
-                logger.debug("Parsing SMT-LIB code...")
-                parse_start = time.time() if 'time' in dir() else None
+                parse_start = time.time()
                 assertions = z3.parse_smt2_string(smt_code)
-                parse_time = (time.time() - parse_start) * 1000 if parse_start else 0
-                logger.debug(f"SMT-LIB parsed successfully: {len(assertions)} assertions in {parse_time:.2f}ms")
+                parse_time = (time.time() - parse_start) * 1000
+                logger.info(f"Z3求解器: SMT-LIB解析完成, {len(assertions)}个断言, 耗时{parse_time:.2f}ms")
             except z3.Z3Exception as e:
-                logger.error(f"SMT-LIB parse error: {e}")
-                logger.debug(f"Failed SMT code (first 500 chars): {smt_code[:500]}")
+                logger.error(f"Z3求解器: SMT-LIB解析失败: {e}")
+                logger.info(f"Z3求解器: 失败的SMT代码(前500字符): {smt_code[:500]}")
                 return SolverResult(
                     type=SolverResultType.UNKNOWN,
                     reason=f"Failed to parse SMT-LIB code: {str(e)}",
@@ -120,29 +117,29 @@ class Z3Solver:
             # Add assertions with tracking for UNSAT core
             if options.produce_unsat_cores:
                 for i, assertion in enumerate(assertions):
-                    # Use assertion tracking for UNSAT core extraction
                     tracker = z3.Bool(f"__track_{i}")
                     solver.assert_and_track(assertion, tracker)
-                logger.debug(f"Added {len(assertions)} tracked assertions")
+                logger.info(f"Z3求解器: 添加了{len(assertions)}个带追踪的断言")
             else:
                 solver.add(assertions)
-                logger.debug(f"Added {len(assertions)} assertions")
+                logger.info(f"Z3求解器: 添加了{len(assertions)}个断言")
             
             # Check satisfiability
-            logger.debug("Calling Z3 check()...")
-            check_start = time.time() if 'time' in dir() else None
+            logger.info("Z3求解器: 调用check()...")
+            check_start = time.time()
             result = solver.check()
-            check_time = (time.time() - check_start) * 1000 if check_start else 0
-            logger.debug(f"Z3 check() completed in {check_time:.2f}ms")
+            check_time = (time.time() - check_start) * 1000
+            logger.info(f"Z3求解器: check()完成, 耗时{check_time:.2f}ms")
             
             if result == z3.sat:
-                logger.info(f"SAT check result: SATISFIABLE (check_time={check_time:.2f}ms)")
+                logger.info(f"Z3求解器: 结果=SAT(可满足), 耗时={check_time:.2f}ms")
                 # Extract model if requested
                 model_str = None
                 if options.produce_models:
                     model = solver.model()
                     model_str = self._format_model(model)
-                    logger.debug(f"Model extracted: {len(model_str)} characters, {len(model.decls())} declarations")
+                    logger.info(f"Z3求解器: 提取模型, {len(model.decls())}个声明")
+                    logger.info(f"Z3求解器: 模型内容:\n{model_str}")
                 
                 return SolverResult(
                     type=SolverResultType.SAT,
@@ -150,15 +147,13 @@ class Z3Solver:
                 )
             
             elif result == z3.unsat:
-                logger.info(f"SAT check result: UNSATISFIABLE (check_time={check_time:.2f}ms)")
+                logger.info(f"Z3求解器: 结果=UNSAT(不可满足), 耗时={check_time:.2f}ms")
                 # Extract UNSAT core if requested
                 unsat_core = None
                 if options.produce_unsat_cores:
                     core = solver.unsat_core()
                     unsat_core = [str(c) for c in core]
-                    logger.debug(f"UNSAT core extracted: {len(unsat_core)} elements")
-                    if unsat_core:
-                        logger.debug(f"UNSAT core elements: {unsat_core[:5]}{'...' if len(unsat_core) > 5 else ''}")
+                    logger.info(f"Z3求解器: UNSAT Core({len(unsat_core)}个元素): {unsat_core}")
                 
                 return SolverResult(
                     type=SolverResultType.UNSAT,
@@ -167,7 +162,7 @@ class Z3Solver:
             
             else:  # unknown
                 reason = solver.reason_unknown()
-                logger.warning(f"SAT check result: UNKNOWN (check_time={check_time:.2f}ms, reason={reason})")
+                logger.info(f"Z3求解器: 结果=UNKNOWN, 耗时={check_time:.2f}ms, 原因={reason}")
                 return SolverResult(
                     type=SolverResultType.UNKNOWN,
                     reason=reason if reason else "Unknown reason",

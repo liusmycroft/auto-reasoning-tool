@@ -1,0 +1,56 @@
+{
+  "domain": "medical",
+  "display_name": "医疗",
+  "description": "医疗领域的正则表达式配置，包含诊疗、用药、医保等领域知识。",
+  "conditional_patterns": [
+    {"pattern": "只有(.+?)才(?:能|可以|有|享受)(.+)", "label": "only_if"},
+    {"pattern": "如果(.+?)(?:则|那么|就)(.+)", "label": "if_then"},
+    {"pattern": "当(.+?)时[,，]?\\s*(.+)", "label": "when_then"},
+    {"pattern": "若(.+?)(?:则|那么|就)(.+)", "label": "if_then"}
+  ],
+  "universal_patterns": [
+    {"pattern": "所有(.+?)(?:都|必须|应该|需要)(.+)", "label": "all_zh"},
+    {"pattern": "每个(.+?)(?:都|必须|应该|需要)(.+)", "label": "every_zh"},
+    {"pattern": "任何(.+?)(?:都|必须|应该|需要)(.+)", "label": "any_zh"}
+  ],
+    {"pattern": "大于等于\\s*(\\d+(?:\\.\\d+)?)", "operator": ">="},
+    {"pattern": "小于等于\\s*(\\d+(?:\\.\\d+)?)", "operator": "<="},
+    {"pattern": "大于\\s*(\\d+(?:\\.\\d+)?)", "operator": ">"},
+    {"pattern": "小于\\s*(\\d+(?:\\.\\d+)?)", "operator": "<"},
+    {"pattern": "超过\\s*(\\d+(?:\\.\\d+)?)", "operator": ">"},
+    {"pattern": "不超过\\s*(\\d+(?:\\.\\d+)?)", "operator": "<="},
+    {"pattern": "不少于\\s*(\\d+(?:\\.\\d+)?)", "operator": ">="},
+    {"pattern": "不低于\\s*(\\d+(?:\\.\\d+)?)", "operator": ">="},
+    {"pattern": "(\\d+(?:\\.\\d+)?)\\s*以上", "operator": ">="},
+    {"pattern": "(\\d+(?:\\.\\d+)?)\\s*以下", "operator": "<="}
+  ],
+  "boolean_attribute_patterns": {
+    "住院": {"var_name": "is_hospitalized", "value": true},
+    "门诊": {"var_name": "is_outpatient", "value": true},
+    "急诊": {"var_name": "is_emergency", "value": true},
+    "医保": {"var_name": "has_medical_insurance", "value": true}
+  },
+  "numeric_attribute_patterns": [
+    {"pattern": "住院天数\\s*(?:超过|大于|>)\\s*(\\d+)", "var_name": "hospitalization_days", "var_type": "INT", "operator": ">"},
+    {"pattern": "住院天数\\s*(?:不超过|<=)\\s*(\\d+)", "var_name": "hospitalization_days", "var_type": "INT", "operator": "<="},
+    {"pattern": "报销比例\\s*(?:不低于|>=)\\s*(\\d+)", "var_name": "reimbursement_rate", "var_type": "INT", "operator": ">="}
+  ],
+  "variable_name_mappings": [
+    {"pattern": "住院", "var_name": "is_hospitalized"},
+    {"pattern": "门诊", "var_name": "is_outpatient"},
+    {"pattern": "急诊", "var_name": "is_emergency"},
+    {"pattern": "医保", "var_name": "has_medical_insurance"},
+    {"pattern": "报销", "var_name": "reimbursement_eligible"}
+  ],
+  "variable_inference_mappings": [
+    {"pattern": "住院天数|住院.*天", "var_name": "hospitalization_days"},
+    {"pattern": "报销比例|报销.*%", "var_name": "reimbursement_rate"}
+  ],
+  "known_variables": {
+    "is_hospitalized": {"type": "BOOL", "description": "是否住院"},
+    "is_outpatient": {"type": "BOOL", "description": "是否门诊"},
+    "is_emergency": {"type": "BOOL", "description": "是否急诊"},
+    "has_medical_insurance": {"type": "BOOL", "description": "是否有医保"}
+  },
+  "rule_indicators": ["只有", "如果", "当", "若", "必须", "才能", "才可以", "则", "那么", "禁止", "不得"]
+}

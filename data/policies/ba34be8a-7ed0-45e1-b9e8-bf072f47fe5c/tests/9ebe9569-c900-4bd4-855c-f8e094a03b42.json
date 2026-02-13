@@ -1,0 +1,11 @@
+{
+  "id": "9ebe9569-c900-4bd4-855c-f8e094a03b42",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "专业津贴-合规",
+  "query": "持有专业资格证书的员工有什么津贴？",
+  "content": "该员工持有公司认可的专业资格证书，每月享受1000元专业津贴。",
+  "expected_status": "VALID",
+  "confidence_threshold": 0.8,
+  "description": "持有专业资格证书享受1000元/月专业津贴，符合第四十条",
+  "created_at": "2026-02-12 16:55:22.227563"
+}

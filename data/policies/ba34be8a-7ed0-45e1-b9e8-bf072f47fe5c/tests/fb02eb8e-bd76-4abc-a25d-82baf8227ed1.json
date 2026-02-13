@@ -1,0 +1,11 @@
+{
+  "id": "fb02eb8e-bd76-4abc-a25d-82baf8227ed1",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "name": "病假超限按事假-合规",
+  "query": "员工今年已请了35天病假，超出部分怎么处理？",
+  "content": "该员工病假天数超过30天，超出部分按事假处理。",
+  "expected_status": "VALID",
+  "confidence_threshold": 0.8,
+  "description": "病假>30天超出部分按事假处理，符合第二十三条",
+  "created_at": "2026-02-12 16:55:22.227074"
+}

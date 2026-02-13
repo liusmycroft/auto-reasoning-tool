@@ -1,0 +1,53 @@
+{
+  "domain": "legal",
+  "display_name": "法律",
+  "description": "法律领域的正则表达式配置，包含合同、诉讼、法规等领域知识。",
+  "conditional_patterns": [
+    {"pattern": "只有(.+?)才(?:能|可以|有|享受)(.+)", "label": "only_if"},
+    {"pattern": "如果(.+?)(?:则|那么|就)(.+)", "label": "if_then"},
+    {"pattern": "当(.+?)时[,，]?\\s*(.+)", "label": "when_then"},
+    {"pattern": "若(.+?)(?:则|那么|就)(.+)", "label": "if_then"}
+  ],
+  "universal_patterns": [
+    {"pattern": "所有(.+?)(?:都|必须|应该|需要)(.+)", "label": "all_zh"},
+    {"pattern": "每个(.+?)(?:都|必须|应该|需要)(.+)", "label": "every_zh"},
+    {"pattern": "任何(.+?)(?:都|必须|应该|需要)(.+)", "label": "any_zh"}
+  ],
+    {"pattern": "大于等于\\s*(\\d+(?:\\.\\d+)?)", "operator": ">="},
+    {"pattern": "小于等于\\s*(\\d+(?:\\.\\d+)?)", "operator": "<="},
+    {"pattern": "大于\\s*(\\d+(?:\\.\\d+)?)", "operator": ">"},
+    {"pattern": "小于\\s*(\\d+(?:\\.\\d+)?)", "operator": "<"},
+    {"pattern": "超过\\s*(\\d+(?:\\.\\d+)?)", "operator": ">"},
+    {"pattern": "不超过\\s*(\\d+(?:\\.\\d+)?)", "operator": "<="},
+    {"pattern": "不少于\\s*(\\d+(?:\\.\\d+)?)", "operator": ">="},
+    {"pattern": "不低于\\s*(\\d+(?:\\.\\d+)?)", "operator": ">="},
+    {"pattern": "(\\d+(?:\\.\\d+)?)\\s*以上", "operator": ">="},
+    {"pattern": "(\\d+(?:\\.\\d+)?)\\s*以下", "operator": "<="}
+  ],
+  "boolean_attribute_patterns": {
+    "有效合同": {"var_name": "has_valid_contract", "value": true},
+    "无效合同": {"var_name": "has_valid_contract", "value": false},
+    "具有法律效力": {"var_name": "is_legally_binding", "value": true},
+    "不具有法律效力": {"var_name": "is_legally_binding", "value": false}
+  },
+  "numeric_attribute_patterns": [
+    {"pattern": "诉讼时效\\s*(?:为|是)?\\s*(\\d+)\\s*年", "var_name": "statute_of_limitations_years", "var_type": "INT", "operator": "="},
+    {"pattern": "赔偿金额\\s*(?:不超过|<=)\\s*(\\d+)", "var_name": "compensation_amount", "var_type": "INT", "operator": "<="},
+    {"pattern": "赔偿金额\\s*(?:不低于|>=)\\s*(\\d+)", "var_name": "compensation_amount", "var_type": "INT", "operator": ">="}
+  ],
+  "variable_name_mappings": [
+    {"pattern": "有效合同|合同有效", "var_name": "has_valid_contract"},
+    {"pattern": "法律效力", "var_name": "is_legally_binding"},
+    {"pattern": "诉讼时效", "var_name": "within_statute_of_limitations"},
+    {"pattern": "赔偿|补偿", "var_name": "compensation_eligible"}
+  ],
+  "variable_inference_mappings": [
+    {"pattern": "诉讼时效.*年", "var_name": "statute_of_limitations_years"},
+    {"pattern": "赔偿金额|赔偿", "var_name": "compensation_amount"}
+  ],
+  "known_variables": {
+    "has_valid_contract": {"type": "BOOL", "description": "是否有有效合同"},
+    "is_legally_binding": {"type": "BOOL", "description": "是否具有法律效力"}
+  },
+  "rule_indicators": ["只有", "如果", "当", "若", "必须", "才能", "才可以", "则", "那么", "应当", "不得"]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "ff372ed8-6855-4fd0-8b2a-16fd8084687e",
+  "policy_id": "ba34be8a-7ed0-45e1-b9e8-bf072f47fe5c",
+  "document_id": "da4e171b-9728-45a7-b141-f660f9580ed4",
+  "rule": {
+    "id": "ff372ed8-6855-4fd0-8b2a-16fd8084687e",
+    "type": "conditional",
+    "condition": {
+      "subject": "performance_grade_a",
+      "predicate": "is",
+      "object": true,
+      "operator": "="
+    },
+    "conclusion": {
+      "subject": "excellent_employee",
+      "predicate": "is",
+      "object": true,
+      "operator": null
+    },
+    "source_text": "第二十八条 如果员工连续3年绩效等级为A则授予优秀员工称号",
+    "source_location": {
+      "document_id": "3848836d-afe2-4ff5-bdc3-06e731a6ed3c",
+      "section_index": 0,
+      "line_number": 113
+    },
+    "referenced_variables": [
+      "performance_grade_a",
+      "excellent_employee"
+    ]
+  },
+  "smt_code": "(assert (=> (= performance_grade_a true) (= excellent_employee true)))",
+  "created_at": "2026-02-12 16:24:28.915823"
+}
